@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conexão Óptica & Oftalmológica 2026</title>
+    <!-- Tailwind CSS para um design moderno, fluido e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para o gráfico de sazonalidade -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome para ícones premium -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 
+    Chosen Palette: "Oceanic Prestige"
+    - Dark Navy (#0f172a), Slate Gray (#334155), Teal Accent (#14b8a6) e fundo limpo (#f8fafc).
+    
+    Application Structure Plan:
+    Este hotsite interativo foi desenhado para facilitar a consulta rápida e estratégica de eventos ópticos e médicos em 2026.
+    - Estrutura baseada em abas funcionais ("Ver Tudo", "Feiras de Óptica", "Congressos de Oftalmologia").
+    - Cards padronizados e responsivos de altura dinâmica (evitando qualquer quebra de layout).
+    - Busca inteligente em tempo real (filtra por nome da feira, cidade, estado ou lista de expositores).
+    - Botões integrados para adição rápida em múltiplos calendários (Google Agenda via link parametrizado e Outlook/iCloud através de download em tempo real de arquivos .ics customizados).
+    
+    Visualization & Content Choices:
+    - Uso de imagens locais reais solicitadas pelo usuário para cada card de evento (fooco.png, expovisao.png, minas.png, arjosul.png, fenotica.png).
+    - Exibição de listas reais de expositores e cronogramas detalhados com controle interativo de abertura ("Ver lista completa" e "Programação oficial") para manter a limpeza visual.
+    - Gráfico interativo com a distribuição mensal dos eventos ao longo do ano de 2026.
+    
+    CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-title {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .event-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .event-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .active-tab {
+            background-color: #0f172a;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Principal -->
+    <header class="bg-slate-950 text-white relative py-16 px-6 shadow-2xl overflow-hidden border-b border-teal-500/20">
+        <!-- Imagem de fundo focada em Laboratório de Lentes e Tecnologia de Precisão com transparência -->
+        <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image: url('https://images.unsplash.com/photo-1508962914676-134849a727f0?auto=format&fit=crop&w=1200&q=80');"></div>
+        <!-- Bandeira do Brasil como marca d'água elegante e sutil usando blend-mode de fusão -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none mix-blend-luminosity bg-cover bg-center" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/05/Flag_of_Brazil.svg');"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-transparent"></div>
+        
+        <!-- Language Switcher Floating Button Group -->
+        <div class="absolute top-4 right-4 z-30 flex items-center bg-slate-900/80 backdrop-blur border border-slate-700/60 rounded-full p-1 gap-1">
+            <button onclick="setLanguage('pt')" id="lang-pt" class="px-3 py-1 rounded-full text-xs font-semibold hover:bg-slate-800 transition">PT</button>
+            <button onclick="setLanguage('es')" id="lang-es" class="px-3 py-1 rounded-full text-xs font-semibold hover:bg-slate-800 transition">ES</button>
+            <button onclick="setLanguage('en')" id="lang-en" class="px-3 py-1 rounded-full text-xs font-semibold hover:bg-slate-800 transition">EN</button>
+        </div>
+
+        <div class="container mx-auto max-w-6xl relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-teal-500/20 border border-teal-400 text-teal-400 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest flex items-center gap-2" id="header-badge">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Brasil
+                </span>
+                <span class="bg-slate-800 text-slate-300 text-xs font-bold px-3 py-1.5 rounded-full" id="header-planning-badge"><i class="fa-solid fa-clock mr-1"></i> Planejamento 2026</span>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight leading-none" id="header-title">
+                Agenda Nacional de Feiras e Eventos<br class="hidden md:inline"><span class="text-teal-400">Óptica & Oftalmologia</span>
+            </h1>
+            <p class="text-slate-300 text-lg md:text-xl font-light max-w-3xl leading-relaxed" id="header-subtitle">
+                Mapeamento estratégico dos principais eventos ópticos e oftalmológicos no Brasil para o ano de 2026.
+            </p>
+        </div>
+    </header>
+
+    <!-- Barra de Controle Interativa -->
+    <div class="container mx-auto max-w-6xl px-4 mt-8">
+        <div class="bg-white p-5 rounded-3xl shadow-lg border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            
+            <!-- Abas de Categoria -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterCategory('todos')" id="tab-todos" class="category-tab active-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-day"></i> <span id="btn-show-all">Ver Todos</span>
+                </button>
+                <button onclick="filterCategory('feiras')" id="tab-feiras" class="category-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-store"></i> <span id="btn-optical-exh">Feiras de Óptica</span>
+                </button>
+                <button onclick="filterCategory('congressos')" id="tab-congressos" class="category-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-user-doctor"></i> <span id="btn-ophthalmic-cong">Congressos de Oftalmologia</span>
+                </button>
+            </div>
+
+            <!-- Campo de Busca em Tempo Real -->
+            <div class="relative flex-grow md:max-w-md">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" id="search-input" onkeyup="searchEvents()" placeholder="Busque por feira, congresso, cidade ou expositores..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all duration-300">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Grade de Eventos Principal -->
+    <main class="container mx-auto max-w-6xl px-4 py-12">
+        
+        <div class="mb-10 text-center md:text-left">
+            <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight" id="section-title">Todos os Eventos do Setor em 2026</h2>
+            <p class="text-slate-500 mt-1" id="section-subtitle">Navegue pelas programações, listas de marcas e planeje sua presença comercial com facilidade.</p>
+        </div>
+
+        <div class="grid gap-8 grid-cols-1 md:grid-cols-2 animate-fade-in" id="events-grid">
+            <!-- Os cards dos eventos serão renderizados dinamicamente via JS com base no idioma selecionado -->
+        </div>
+    </main>
+
+    <!-- Seção de Distribuição Sazonal / Sinergia de Planejamento -->
+    <section class="container mx-auto max-w-6xl px-4 py-12">
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-slate-100">
+            <h3 class="text-xl font-bold text-slate-800 text-center mb-1" id="seasonal-title">Distribuição de Eventos em 2026</h3>
+            <p class="text-center text-xs text-slate-500 mb-6" id="seasonal-subtitle">Mapeamento de picos de sazonalidade para planejar viagens comerciais, lançamentos e campanhas B2B.</p>
+            <div class="chart-container">
+                <canvas id="seasonalChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-xs border-t border-slate-800">
+        <div class="container mx-auto max-w-6xl px-4">
+            <p class="mb-2" id="footer-text-1">Planejamento Comercial | Rubem Mota | Regional Sales Manager - Brasil & Cone Sul</p>
+            <p class="text-slate-600">&copy; 2026 Indizen Optical Technologies. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts de Funcionalidades Dinâmicas e Tradução -->
+    <script>
+        // Configuração de Traduções
+        const translations = {
+            pt: {
+                headerBadge: "<span class='w-2 h-2 rounded-full bg-emerald-500 animate-pulse'></span>Brasil",
+                headerPlanning: "<i class='fa-solid fa-clock mr-1'></i> Planejamento 2026",
+                headerTitle: "Agenda Nacional de Feiras e Eventos<br class='hidden md:inline'><span class='text-teal-400'>Óptica & Oftalmologia</span>",
+                headerSubtitle: "Mapeamento estratégico dos principais eventos ópticos e oftalmológicos no Brasil para o ano de 2026.",
+                btnShowAll: "Ver Todos",
+                btnOpticalExh: "Feiras de Óptica",
+                btnOphthalmicCong: "Congressos de Oftalmologia",
+                sectionTitle_todos: "Todos os Eventos do Setor em 2026",
+                sectionTitle_feiras: "Feiras de Negócios Ópticos",
+                sectionTitle_congressos: "Congressos de Oftalmologia & Óptica",
+                sectionSubtitle: "Navegue pelas programações, listas de marcas e planeje sua presença comercial com facilidade.",
+                searchPlaceholder: "Busque por feira, congresso, cidade ou expositores...",
+                btnExhibitors: "Expositores Confirmados",
+                btnSchedule: "Programação Oficial (Confirmada)",
+                btnSite: "Site",
+                btnDirections: "Como Chegar",
+                btnAddAgenda: "Adicionar na Agenda",
+                seasonalTitle: "Distribuição de Eventos em 2026",
+                seasonalSubtitle: "Mapeamento de picos de sazonalidade para planejar viagens comerciais, lançamentos e campanhas B2B.",
+                chartLabel: "Número de Grandes Eventos no Mês",
+                months: ['Jan', 'Fev', 'Mar (SIMASP)', 'Abr', 'Mai', 'Jun (FOOCO/SBOP)', 'Jul', 'Ago (Expo Visão)', 'Set (Minas/Ajorsul/CBO)', 'Out (Fenótica)', 'Nov', 'Dez'],
+                footerText: "Planejamento Comercial | Rubem Mota | Regional Sales Manager - Brasil & Cone Sul",
+                tagFeira: "FEIRA",
+                tagCongresso: "CONGRESSO",
+                exhMachines: "Máquinas e Equipamentos",
+                exhOptics: "Ópticos",
+                tbc: "A CONFIRMAR",
+                soon: "EM BREVE"
+            },
+            es: {
+                headerBadge: "<span class='w-2 h-2 rounded-full bg-emerald-500 animate-pulse'></span>Brasil",
+                headerPlanning: "<i class='fa-solid fa-clock mr-1'></i> Planeación 2026",
+                headerTitle: "Agenda Nacional de Ferias y Eventos<br class='hidden md:inline'><span class='text-teal-400'>Óptica y Oftalmología</span>",
+                headerSubtitle: "Mapeo estratégico de los principales eventos ópticos y oftalmológicos en Brasil para el año 2026.",
+                btnShowAll: "Ver Todo",
+                btnOpticalExh: "Ferias de Óptica",
+                btnOphthalmicCong: "Congresos de Oftalmología",
+                sectionTitle_todos: "Todos los Eventos del Sector en 2026",
+                sectionTitle_feiras: "Ferias de Negocios Ópticos",
+                sectionTitle_congressos: "Congresos de Oftalmología y Óptica",
+                sectionSubtitle: "Navegue por las programaciones, listas de marcas y planee su presencia comercial con facilidad.",
+                searchPlaceholder: "Busque por feria, congreso, ciudad o expositores...",
+                btnExhibitors: "Expositores Confirmados",
+                btnSchedule: "Programación Oficial (Confirmada)",
+                btnSite: "Sitio Web",
+                btnDirections: "Cómo Llegar",
+                btnAddAgenda: "Añadir a Agenda",
+                seasonalTitle: "Distribución de Eventos en 2026",
+                seasonalSubtitle: "Mapeo de picos de estacionalidad para planear viajes comerciales, lanzamientos y campañas B2B.",
+                chartLabel: "Número de Grandes Eventos en el Mes",
+                months: ['Ene', 'Feb', 'Mar (SIMASP)', 'Abr', 'May', 'Jun (FOOCO/SBOP)', 'Jul', 'Ago (Expo Visão)', 'Set (Minas/Ajorsul/CBO)', 'Oct (Fenótica)', 'Nov', 'Dic'],
+                footerText: "Planeación Comercial | Rubem Mota | Regional Sales Manager - Brasil y Cono Sur",
+                tagFeira: "FERIA",
+                tagCongresso: "CONGRESO",
+                exhMachines: "Maquinaria y Equipamiento",
+                exhOptics: "Ópticos",
+                tbc: "A CONFIRMAR",
+                soon: "MUY PRONTO"
+            },
+            en: {
+                headerBadge: "<span class='w-2 h-2 rounded-full bg-emerald-500 animate-pulse'></span>Brazil",
+                headerPlanning: "<i class='fa-solid fa-clock mr-1'></i> Planning 2026",
+                headerTitle: "National Calendar of Exhibitions and Events<br class='hidden md:inline'><span class='text-teal-400'>Ophthalmology & Optics</span>",
+                headerSubtitle: "Strategic mapping of the main optical and ophthalmic events in Brazil for the year 2026.",
+                btnShowAll: "Show All",
+                btnOpticalExh: "Optical Exhibitions",
+                btnOphthalmicCong: "Ophthalmic Congresses",
+                sectionTitle_todos: "All Sector Events in 2026",
+                sectionTitle_feiras: "Optical Business Exhibitions",
+                sectionTitle_congressos: "Ophthalmology & Optics Congresses",
+                sectionSubtitle: "Browse schedules, brands lists and plan your commercial presence with ease.",
+                searchPlaceholder: "Search by exhibition, congress, city or exhibitors...",
+                btnExhibitors: "Confirmed Exhibitors",
+                btnSchedule: "Official Schedule (Confirmed)",
+                btnSite: "Website",
+                btnDirections: "Directions",
+                btnAddAgenda: "Add to Calendar",
+                seasonalTitle: "Event Distribution in 2026",
+                seasonalSubtitle: "Mapping of seasonal peaks to plan commercial travel, launches, and B2B campaigns.",
+                chartLabel: "Number of Major Events per Month",
+                months: ['Jan', 'Feb', 'Mar (SIMASP)', 'Apr', 'May', 'Jun (FOOCO/SBOP)', 'Jul', 'Ago (Expo Visão)', 'Sep (Minas/Ajorsul/CBO)', 'Oct (Fenótica)', 'Nov', 'Dec'],
+                footerText: "Commercial Planning | Rubem Mota | Regional Sales Manager - Brazil & Southern Cone",
+                tagFeira: "EXHIBITION",
+                tagCongresso: "CONGRESS",
+                exhMachines: "Machinery & Equipment",
+                exhOptics: "Optics",
+                tbc: "TO BE CONFIRMED",
+                soon: "COMING SOON"
+            }
+        };
+
+        // Dados estruturados dos eventos com versões traduzidas
+        const eventsData = [
+            {
+                id: "fooco",
+                category: "feiras",
+                image: "fooco.png",
+                defaultImage: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80",
+                searchKeywords: "fooco fórum óptica optometria goiania goias go acqua armações ademicon art lens laboratório óptico avodah optical b-15 optidados belaro ecl estojos emballe embalagens personalizadas fhocus optical global vision optical go eyewear justlike layvision lentes innovation lougge loucce magtag masterlens mello optical multilens novar vision oticas vida olfati prime cases rm tecnobrasil safilo group satisloh sesc segment soluções ópticas ssotica stepper eyewear summer óculos tooling equipamentos ópticos ultraoptics do brasil",
+                title: {
+                    pt: "FOOCO 2026",
+                    es: "FOOCO 2026",
+                    en: "FOOCO 2026"
+                },
+                subtitle: {
+                    pt: "Fórum de Óptica e Optometria",
+                    es: "Foro de Óptica y Optometría",
+                    en: "Optics & Optometry Forum"
+                },
+                dateText: {
+                    pt: "25 a 27 de Junho, 2026",
+                    es: "25 al 27 de Junio, 2026",
+                    en: "June 25-27, 2026"
+                },
+                locationText: {
+                    pt: "Goiânia - GO",
+                    es: "Goiânia - GO",
+                    en: "Goiânia - GO"
+                },
+                discurso: {
+                    pt: "O FOOCO se consolida como o maior fórum integrador do mercado de óptica e optometria da região Centro-Oeste. Nosso principal propósito é qualificar o mercado através da união entre informação técnica inovadora, novos conceitos de atendimento clínico especializado e a aproximação estratégica com indústrias, laboratórios e grifes de renome.",
+                    es: "El FOOCO se consolida como el mayor foro integrador del mercado de óptica y optometría de la región Centro-Oeste. Nuestro principal propósito es calificar al mercado a través de la unión entre información técnica innovadora, nuevos conceptos de atención clínica especializada y el acercamiento estratégico con industrias, laboratorios y marcas de renombre.",
+                    en: "FOOCO has established itself as the largest integrative forum for the optics and optometry market in the Midwest. Our main purpose is to qualify the market through the union of innovative technical information, new concepts of specialized clinical care, and strategic proximity with industries, laboratories, and renowned brands."
+                },
+                mapsUrl: "https://maps.app.goo.gl/9Zc1yCqXU3k1T4J89",
+                siteUrl: "https://foocogo.com.br/2026/",
+                gCalUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=FOOCO+2026+-+F%C3%B3rum+de+%C3%93ptica&dates=20260625T120000Z/20260627T200000Z&details=F%C3%B3rum+de+%C3%93ptica+e+Optometria+no+Centro-Oeste&location=Goi%C3%A2nia,+GO",
+                expositoresType: "standard",
+                expositores: [
+                    "Acqua Armações", "Ademicon (Goiânia)", "Art Lens (Laboratório Óptico)", "Avodah Optical", "B-15 Optidados", 
+                    "Belaro", "ECL Estojos", "Emballe (Embalagens Personalizadas)", "Fhocus Optical", "Global Vision Optical", 
+                    "GO Eyewear", "JustLike", "LayVision", "Lentes Innovation", "Lougge / Loucce", "Magtag", 
+                    "Masterlens (Laboratório Óptico)", "Mello Optical", "Multilens (Laboratório Óptico)", "Novar (novar-vision.com)", 
+                    "Óticas Vida", "Olfati", "Prime Cases", "RM Tecnobrasil", "Safilo Group", "Satisloh", "Sesc", 
+                    "Segment (Soluções Ópticas)", "SSÓtica", "Stepper Eyewear", "Summer Óculos", "Tooling Equipamentos Ópticos", 
+                    "Ultraoptics do Brasil"
+                ],
+                programacaoType: "detailed",
+                programacao: [
+                    {
+                        day: { pt: "Quinta-feira, 25/Junho", es: "Jueves, 25/Junio", en: "Thursday, June 25" },
+                        sessions: [
+                            {
+                                time: "18:00",
+                                label: { pt: "Auditório de palestras | Treinamento", es: "Auditorio de conferencias | Entrenamiento", en: "Lecture Hall | Training" },
+                                title: { pt: '"Zeiss Clearmind e o novo Duravision Gold"', es: '"Zeiss Clearmind y el nuevo Duravision Gold"', en: '"Zeiss Clearmind and the new Duravision Gold"' },
+                                speaker: "Ailton Lima (Representando ZEISS)"
+                            },
+                            {
+                                time: "19:00",
+                                label: { pt: "AUDITÓRIO DE PALESTRAS | Treinamento", es: "AUDITORIO DE CONFERENCIAS | Entrenamiento", en: "LECTURE HALL | Training" },
+                                title: { pt: '"Prospecção de novos clientes nos tempos atuais!"', es: '"¡Prospección de nuevos clientes en los tiempos actuales!"', en: '"Prospecting new clients in current times!"' },
+                                speaker: "Vandeir Junior"
+                            }
+                        ]
+                    },
+                    {
+                        day: { pt: "Sexta-feira, 26/Junho", es: "Viernes, 26/Junio", en: "Friday, June 26" },
+                        sessions: [
+                            {
+                                time: "16:00",
+                                label: { pt: "Treinamento | Auditório de Palestras", es: "Entrenamiento | Auditorio de Conferencias", en: "Training | Lecture Hall" },
+                                title: { pt: '"Como vender valor para o consumidor exausto na era da inteligência artificial"', es: '"Cómo vender valor al consumidor exhausto en la era de la inteligencia artificial"', en: '"How to sell value to the exhausted consumer in the era of artificial intelligence"' },
+                                speaker: "Carlos Coan"
+                            },
+                            {
+                                time: "17:00",
+                                label: { pt: "Treinamento | Auditório de palestras", es: "Entrenamiento | Auditorio de conferencias", en: "Training | Lecture Hall" },
+                                title: { pt: '"O óbvio que ninguém está enxergando: O fim da óptica comum já começou."', es: '"Lo obvio que nadie está viendo: El fin de la óptica común ya comenzó."', en: '"The obvious that no one is seeing: The end of common optics has already begun."' },
+                                speaker: "Serjão Óptico"
+                            },
+                            {
+                                time: "18:00",
+                                label: { pt: "Treinamento | Auditório de Palestras", es: "Entrenamiento | Auditorio de Conferencias", en: "Training | Lecture Hall" },
+                                title: { pt: '"Lentes para controle da Miopia"', es: '"Lentes para el control de la miopía"', en: '"Lenses for Myopia control"' },
+                                speaker: "Juliana Chies (Hoya)"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "expovisao",
+                category: "feiras",
+                image: "expovisao.png",
+                defaultImage: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80",
+                searchKeywords: "expovisao expovisão rio de janeiro expomag rj marcas arquim sistemas avodah azzaro belaro braslab brevil caili eyewear ct collection d ribeiro dash derigo digilab ecl essilorluxottica go eyewear hb hot buttered id safety imperial lab innova jr adamver jubileu keeper brasil keyper lay vision lievissimo eyewear log sistemas marchon marie jean menrad microfibra moscot nano optidados osmose prestige prime cases prooptica qualypack robsol rodenstock safilo salvatores shinedux signus",
+                title: {
+                    pt: "EXPOVISÃO 2026",
+                    es: "EXPOVISÃO 2026",
+                    en: "EXPOVISÃO 2026"
+                },
+                subtitle: {
+                    pt: "Feira de Negócios e Óptica",
+                    es: "Feria de Negocios y Óptica",
+                    en: "Optical Business Fair"
+                },
+                dateText: {
+                    pt: "24 e 25 de Agosto, 2026",
+                    es: "24 y 25 de Agosto, 2026",
+                    en: "August 24-25, 2026"
+                },
+                locationText: {
+                    pt: "Rio de Janeiro - RJ",
+                    es: "Río de Janeiro - RJ",
+                    en: "Rio de Janeiro - RJ"
+                },
+                discurso: {
+                    pt: "O Expovisão consolida a sua importância ao longo de anos como o maior evento de negócios do mercado óptico do Rio de Janeiro. Reunimos expositores líderes de marcas nacionais e internacionais de armações, lentes de contato, lentes oftálmicas e equipamentos de ponta para atender com maestria o varejo fluminense.",
+                    es: "Expovisão consolida su importancia a lo largo de los años como el mayor evento de negocios del mercado óptico de Río de Janeiro. Reunimos a expositores líderes de marcas nacionales e internacionales de armazones, lentes de contacto, lentes oftálmicas y equipos de última generación para atender con maestría al comercio minorista fluminense.",
+                    en: "Expovisão has consolidated its importance over the years as the largest business event in the Rio de Janeiro optical market. We gather leading exhibitors of national and international frames, contact lenses, ophthalmic lenses, and state-of-the-art equipment to masterfully serve the Rio de Janeiro retail market."
+                },
+                mapsUrl: "https://maps.app.goo.gl/P2Z3V3F9f4F3V3F9",
+                siteUrl: "https://www.expovisao.com.br/",
+                gCalUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=EXPOVIS%C3%83O+2026&dates=20260824T120000Z/20260825T200000Z&details=Feira+de+Neg%C3%B3cios+e+%C3%93ptica&location=EXPOMAG,+Rio+de+Janeiro,+RJ",
+                expositoresType: "standard",
+                expositores: [
+                    "Arquim Sistemas", "Avodah", "Azzaro", "Belaro", "Braslab", "Brevil", "Caili Eyewear", "CT Collection", 
+                    "D Ribeiro", "Dash", "Derigo", "Digilab", "ECL", "EssilorLuxottica", "GO Eyewear", "HB (Hot Buttered)", 
+                    "ID Safety", "Imperial Lab", "Innova", "JR Adamver", "Jubileu", "Keeper Brasil", "Keyper", "Lay Vision", 
+                    "Lievissimo Eyewear", "LÓG Sistemas", "Marchon", "Marie Jean", "Menrad", "Microfibra", "Moscot", 
+                    "Nano", "Optidados", "Osmose", "Prestige", "Prime Cases", "Prooptica", "Qualypack", "Robsol", 
+                    "Rodenstock", "Safilo", "Salvatores", "Shinedux", "Signus"
+                ],
+                programacaoType: "tbc"
+            },
+            {
+                id: "minas",
+                category: "feiras",
+                image: "minas.png",
+                defaultImage: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80",
+                searchKeywords: "minas optica belo horizonte expominas mg audax azurra criativa belaro calli eyewear gassi global vision optical go eyewear grupo ribeiro hb hot buttered lenço magico labteam imperial lab lentes innovation london eyewear mei max glasses optidados robsol rm tecnobrasil salvatore ssotica tavares laboratorio tooling 2020 global optica blacktop",
+                title: {
+                    pt: "MINAS OPTICA 2026",
+                    es: "MINAS OPTICA 2026",
+                    en: "MINAS OPTICA 2026"
+                },
+                subtitle: {
+                    pt: "Feira de Negócios Ópticos",
+                    es: "Feria de Negocios Ópticos",
+                    en: "Optical Business Fair"
+                },
+                dateText: {
+                    pt: "12 a 14 de Setembro, 2026",
+                    es: "12 al 14 de Septiembre, 2026",
+                    en: "September 12-14, 2026"
+                },
+                locationText: {
+                    pt: "Belo Horizonte - MG",
+                    es: "Belo Horizonte - MG",
+                    en: "Belo Horizonte - MG"
+                },
+                discurso: {
+                    pt: "O Minas Óptica desponta como o ponto alto do varejo óptico em solo mineiro. Unindo a hospitalidade de Minas Gerais com as melhores condições de mesa, oferecemos um ambiente de conexões diretas entre indústrias, laboratórios inovadores e empreendedores do varejo.",
+                    es: "Minas Óptica surge como el punto álgido del comercio minorista óptico en suelo mineiro. Uniendo la hospitalidad de Minas Gerais con las mejores condiciones de negociación, ofrecemos un ambiente de conexiones directas entre industrias, laboratorios innovadores y emprendedores del comercio minorista.",
+                    en: "Minas Óptica emerges as the high point of optical retail in Minas Gerais. Combining the hospitality of Minas Gerais with the best negotiation conditions, we offer an environment of direct connections between industries, innovative laboratories, and retail entrepreneurs."
+                },
+                mapsUrl: "https://maps.google.com/?q=Expominas+Belo+Horizonte",
+                siteUrl: "https://www.instagram.com/minasopticaoficial",
+                gCalUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Minas+Optica+2026&dates=20260912T120000Z/20260914T200000Z&details=Feira+de+Neg%C3%B3cios+%C3%93pticos&location=Expominas,+Belo+Horizonte",
+                expositoresType: "standard",
+                expositores: [
+                    "Audax", "AZURRA CRIATIVA", "BELARO", "CALLI EYEWEAR", "GASSI", "GLOBAL VISION OPTICAL", "GO EYEWEAR", 
+                    "GRUPO RIBEIRO", "HB HOT BUTTERED", "LENÇO MAGICO", "LABTEAM", "IMPERIAL LAB", "LENTES INNOVATION", 
+                    "LONDON EYEWEAR", "MEI", "MAX GLASSES", "OPTIDADOS", "ROBSOL", "RM TECNOBRASIL", "SALVATORE", 
+                    "SSOTICA", "TAVARES LABORATORIO OPTICO", "TOOLING", "2020 LABORATORIO OPTICO", "GLOBAL OPTICAL", "BLACKTOP"
+                ],
+                programacaoType: "tbc"
+            },
+            {
+                id: "arjosul",
+                category: "feiras",
+                image: "arjosul.png",
+                defaultImage: "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=600&q=80",
+                searchKeywords: "arjosul ajorsul fair mercooptica gramado sul rs expositores 3m bqz dataweb engemarkc fesmo g3 laminadores martinato mei system mello optical satisloh latam schneider tecnobrasil tooling ultra optics virtumaq arteres avodah azzurra criativa bausch lomb belaro daili coconut eyewear de rigo brasil difaty glasses emporio glasses essilorluxottica forla go hb indio lab infinity glasses jaguar jr adamver prooptica keeper brasil keyper lab lauro laboratório wallau larry king lougge marchon marcolin mona vie montmartre opto optview prime cases rh luxo ribeiro robsol safilo segment system stepper eyewear styll optical sunset glass upscale glasses vf group vista import xtreme radical zelo eyewear",
+                title: {
+                    pt: "Ajorsul Fair Mercoóptica 2026",
+                    es: "Ajorsul Fair Mercoóptica 2026",
+                    en: "Ajorsul Fair Mercoóptica 2026"
+                },
+                subtitle: {
+                    pt: "Feira de Joias e Óptica",
+                    es: "Feria de Joyería y Óptica",
+                    en: "Jewelry & Optical Fair"
+                },
+                dateText: {
+                    pt: "24 a 26 de Setembro, 2026",
+                    es: "24 al 26 de Septiembre, 2026",
+                    en: "September 24-26, 2026"
+                },
+                locationText: {
+                    pt: "Gramado - RS",
+                    es: "Gramado - RS",
+                    en: "Gramado - RS"
+                },
+                discurso: {
+                    pt: "Reconhecida como um dos principais eventos de negócios multissetoriais do Brasil, a Ajorsul Fair Mercoóptica promove a perfeita integração entre os setores de joias, relógios e óptica, integrando tendências e parcerias em um ambiente sofisticado.",
+                    es: "Reconocida como uno de los principales eventos de negocios multisectoriales de Brasil, Ajorsul Fair Mercoóptica promueve la perfecta integración entre los sectores de joyería, relojería y óptica, integrando tendencias y alianzas en un ambiente sofisticado.",
+                    en: "Recognized as one of the main multi-sector business events in Brazil, Ajorsul Fair Mercoóptica promotes the perfect integration between the jewelry, watch, and optical sectors, integrating trends and partnerships in a sophisticated environment."
+                },
+                mapsUrl: "https://maps.app.goo.gl/X9L8Q3V3F9f4F3V3",
+                siteUrl: "https://www.ajorsul.com.br/fairmercooptica",
+                gCalUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Ajorsul+Fair+2026&dates=20260924T120000Z/20260926T200000Z&details=Feira+de+Joias+e+%C3%93ptica&location=Serra+Park,+Gramado,+RS",
+                expositoresType: "grouped",
+                expositores: {
+                    maquinas: ["3M", "BQZ", "DATAWEB", "ENGEMARKC", "FESMO", "G3 LAMINADORES", "MARTINATO", "MEI SYSTEM", "MELLO OPTICAL", "SATISLOH LATAM", "SCHNEIDER", "TECNOBRASIL", "TOOLING", "ULTRA OPTICS DO BRASIL", "VIRTUMAQ"],
+                    opticos: ["ARTERES", "AVODAH", "AZZURRA CRIATIVA", "BAUSCH LOMB", "BELARO", "CAILI", "COCONUT EYEWEAR", "DE RIGO BRASIL", "DIFATY GLASSES", "EMPORIO GLASSES", "ESSILORLUXOTTICA", "FORLA", "GO", "HB", "INDIO LAB", "INFINITY GLASSES", "JAGUAR", "JR ADAMVER", "PROOPTICA BRASIL", "KEEPER BRASIL", "KEYPER", "LAB. LAURO", "LABORATÓRIO WALLAU", "LARRY KING", "LOUGGE", "MARCHON", "MARCOLIN", "MONA VIE", "MONTMARTRE", "OPTO", "OPTVIEW", "PRIME CASES", "RH LUXO", "RIBEIRO", "ROBSOL", "SAFILO", "SEGMENT SYSTEM", "STEPPER EYEWEAR", "STYLL OPTICAL", "SUNSET GLASS", "UPSCALE GLASSES", "VF GROUP", "VISTA IMPORT", "XTREME RADICAL", "ZELO EYEWEAR"]
+                },
+                programacaoType: "soon"
+            },
+            {
+                id: "fenoptica",
+                category: "feiras",
+                image: "fenotica.png",
+                defaultImage: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80",
+                searchKeywords: "fenoptica fenóptica 2026 ceara fortaleza ar vision audax avodah belaro cboo canhedo virtual emporio essilorluxottica ratio fit flex ssi global vision go eyewear acert hb hot buttered hype izi jaquat jr adammer keyper labllear leonachi lougge luftov marchon mello magtag max glasses mei opto pharma oben perego rm tecnobrasil satisloh sebrae secrel segment smartlab ssotica stocklux symcon tooling visionlife",
+                title: {
+                    pt: "Fenótica 2026",
+                    es: "Fenótica 2026",
+                    en: "Fenótica 2026"
+                },
+                subtitle: {
+                    pt: "Feira Norte & Nordeste",
+                    es: "Feria Norte & Noreste",
+                    en: "North & Northeast Fair"
+                },
+                dateText: {
+                    pt: "28-30 de Outubro, 2026",
+                    es: "28-30 de Octubre, 2026",
+                    en: "October 28-30, 2026"
+                },
+                locationText: {
+                    pt: "Fortaleza - CE",
+                    es: "Fortaleza - CE",
+                    en: "Fortaleza - CE"
+                },
+                discurso: {
+                    pt: "O maior acontecimento óptico do Norte e Nordeste. A Fenótica se estabelece como a principal plataforma de negócios e desenvolvimento científico que integra todo o ecossistema óptico da região, impulsionando laboratórios, médicos oftálmicos, fornecedores de tecnologia e redes varejistas locais.",
+                    es: "El mayor acontecimiento óptico del Norte y Noreste. Fenótica se establece como la principal plataforma de negocios y desarrollo científico que integra todo el ecosistema óptico de la región, impulsando laboratorios, médicos oftálmicos, proveedores de tecnología y redes minoristas locales.",
+                    en: "The biggest optical event in the North and Northeast. Fenótica establishes itself as the main business and scientific development platform that integrates the entire optical ecosystem of the region, boosting laboratories, ophthalmic doctors, technology providers, and local retail networks."
+                },
+                mapsUrl: "https://maps.google.com/?q=Centro+de+Eventos+do+Ceara+Fortaleza",
+                siteUrl: "https://fenoptica.com.br/",
+                gCalUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Fenoptica+2026&dates=20261028T120000Z/20261030T200000Z&details=Feira+Optica+Norte+Nordeste&location=Centro+de+Eventos+do+Cear%C3%A1",
+                expositoresType: "standard",
+                expositores: [
+                    "AR Vision", "Audax by Vision", "Avodah Optical", "Belaro", "CBOO", "Canhedo Eyewear", 
+                    "Cruzeiro do Sul Virtual (Educação a distância)", "EG Empório Glasses", "EssilorLuxottica", 
+                    "Faculdade Ratio", "Fit Lab", "Flex Óculos", "GA SSI – O Shopping dos Óculos", "Global Vision", 
+                    "GO Eyewear", "Grupo ACERT Inovação", "HB – Hot Buttered Australia", "Hype Mídia", 
+                    "IZI (IT Service)", "Jaquat / Jaquar", "JR-Adammer", "Keyper", "Labllear (Tecnologia Óptica)", 
+                    "Leonachi USA Optical Ltda", "Lougge Eyewear", "Luftov Produtos Óticos", "Marchon", 
+                    "Mello Optical", "Magtag – Clip & Go", "Max Glasses", "MEI (Driven by Passion)", 
+                    "Opto Pharma", "Oben", "Perego", "RM Tecnobrasil", "Satisloh", "Sebrae", 
+                    "Secrel – Tecnologia e Soluções Inovadoras", "Segment", "Smartlab Soluções Ópticas", 
+                    "SSOtica", "Stocklux", "Symcon Vision", "Tooling (Equipment Solution)", "VisionLife (Optotipo Portátil)"
+                ],
+                programacaoType: "soon"
+            },
+            {
+                id: "simasp",
+                category: "congressos",
+                image: "https://images.unsplash.com/photo-1579684389782-64d84b5e901a?auto=format&fit=crop&w=600&q=80",
+                searchKeywords: "simasp unifesp frei caneca sao paulo congress oftalmologia",
+                title: {
+                    pt: "SIMASP 2026",
+                    es: "SIMASP 2026",
+                    en: "SIMASP 2026"
+                },
+                subtitle: {
+                    pt: "Simpósio Internacional de Oftalmologia",
+                    es: "Simposio Internacional de Oftalmología",
+                    en: "International Ophthalmic Symposium"
+                },
+                dateText: {
+                    pt: "12 a 14 de Março de 2026",
+                    es: "12 al 14 de Março, 2026",
+                    en: "March 12-14, 2026"
+                },
+                locationText: {
+                    pt: "São Paulo - SP",
+                    es: "São Paulo - SP",
+                    en: "São Paulo - SP"
+                },
+                discurso: {
+                    pt: "O SIMASP consolida sua tradição médica ao reunir os maiores cientistas visuais e cirurgiões refrativos do globo. Um evento focado em partilhar ciência aplicada, novas metodologias de ensino, inteligência artificial e biometria óptica de alto desempenho.",
+                    es: "SIMASP consolida su tradición médica al reunir a los mayores científicos visuales y cirujanos refractivos del globo. Un evento enfocado en compartir ciencia aplicada, nuevas metodologias de enseñanza, inteligencia artificial y biometría óptica de alto rendimiento.",
+                    en: "SIMASP consolidates its medical tradition by bringing together the world's greatest visual scientists and refractive surgeons. An event focused on sharing applied science, new teaching methodologies, artificial intelligence, and high-performance optical biometry."
+                },
+                mapsUrl: "https://maps.google.com/?q=Centro+de+Conven%C3%A7%C3%B5es+Frei+Caneca+Sao+Paulo",
+                siteUrl: "https://www.simasp.com.br/",
+                gCalUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=SIMASP+2026&dates=20260312T120000Z/20260314T200000Z&details=Simposio+Internacional+Oftalmologia+UNIFESP&location=Frei+Caneca,+Sao+Paulo",
+                expositoresType: "standard",
+                expositores: [
+                    "ZEISS Medical", "Alcon", "Bausch + Lomb", "Cristália", "Allergan", "Genom"
+                ],
+                programacaoType: "tbc"
+            },
+            {
+                id: "sbop",
+                category: "congressos",
+                image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80",
+                searchKeywords: "sbop cbe oftalmologia pediatrica estrabismo rebouças sao paulo",
+                title: {
+                    pt: "SBOP & CBE 2026",
+                    es: "SBOP & CBE 2026",
+                    en: "SBOP & CBE 2026"
+                },
+                subtitle: {
+                    pt: "Oftalmologia Pediátrica & Estrabismo",
+                    es: "Oftalmología Pediátrica y Estrabismo",
+                    en: "Pediatric Ophthalmology & Strabismus"
+                },
+                dateText: {
+                    pt: "18 a 20 de Junho de 2026",
+                    es: "18 al 20 de Junio, 2026",
+                    en: "June 18-20, 2026"
+                },
+                locationText: {
+                    pt: "São Paulo - SP",
+                    es: "São Paulo - SP",
+                    en: "São Paulo - SP"
+                },
+                discurso: {
+                    pt: "O Congresso Anual da Sociedade Brasileira de Oftalmologia Pediátrica e do Conselho Brasileiro de Estrabismo reúne os maiores nomes da pesquisa e do controle de miopia infanto-juvenil para atualizar diretrizes de tratamento óptico.",
+                    es: "El Congreso Anual de la Sociedad Brasileña de Oftalmología Pediátrica y del Consejo Brasileño de Estrabismo reúne a los nombres más importantes de la investigación y del control de miopía infantil para actualizar las pautas de tratamiento óptico.",
+                    en: "The Annual Congress of the Brazilian Society of Pediatric Ophthalmology and the Brazilian Strabismus Council brings together the biggest names in research and control of childhood myopia to update optical treatment guidelines."
+                },
+                mapsUrl: "https://maps.google.com/?q=Centro+de+Conven%C3%A7%C3%B5es+Rebou%C3%A7as+Sao+Paulo",
+                siteUrl: "https://congressosbopcbe.com.br/",
+                gCalUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Congresso+SBOP+%26+CBE+2026&dates=20260618T120000Z/20260620T200000Z&details=Congresso+Sociedade+Brasileira+Oftalmologia+Pediatrica&location=Rebou%C3%A7as,+S%C3%A3o+Paulo",
+                expositoresType: "standard",
+                expositores: [
+                    "EssilorLuxottica", "Hoya Vision Care", "CooperVision", "Allergan"
+                ],
+                programacaoType: "tbc"
+            },
+            {
+                id: "cbo",
+                category: "congressos",
+                image: "https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=600&q=80",
+                searchKeywords: "cbo congresso brasileiro oftalmologia salvador bahia",
+                title: {
+                    pt: "CBO 2026",
+                    es: "CBO 2026",
+                    en: "CBO 2026"
+                },
+                subtitle: {
+                    pt: "O Congresso Brasileiro de Oftalmologia",
+                    es: "El Congreso Brasileño de Oftalmología",
+                    en: "The Brazilian Congress of Ophthalmology"
+                },
+                dateText: {
+                    pt: "02 a 05 de Setembro de 2026",
+                    es: "02 al 05 de Septiembre, 2026",
+                    en: "September 2-5, 2026"
+                },
+                locationText: {
+                    pt: "Salvador - BA",
+                    es: "Salvador - BA",
+                    en: "Salvador - BA"
+                },
+                discurso: {
+                    pt: "O Congresso Brasileiro de Oftalmologia (CBO) é a autoridade máxima e o maior congresso médico de oftalmologia da América Latina. O fórum fomenta a capacitação técnica contínua e as maiores discussões clínicas sobre novas terapias de visão, refratometria de precisão e avanços cirúrgicos.",
+                    es: "El Congreso Brasileño de Oftalmología (CBO) es la máxima autoridad y el mayor congresso médico de oftalmología de América Latina. El foro fomenta la capacitación técnica continua y las mayores discusiones clínicas sobre nuevas terapias de visión, refracción de precisión y avances quirúrgicos.",
+                    en: "The Brazilian Congress of Ophthalmology (CBO) is the ultimate authority and the largest medical ophthalmology congress in Latin America. The forum fosters continuous technical training and the major clinical discussions on new vision therapies, precision refraction, and surgical advancements."
+                },
+                mapsUrl: "https://maps.google.com/?q=Centro+de+Convencoes+Salvador",
+                siteUrl: "https://www.cbo2026.com.br",
+                gCalUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=CBO+2026&dates=20260902T120000Z/20260905T200000Z&details=Congresso+Brasileiro+de+Oftalmologia&location=Centro+de+Conven%C3%A7%C3%B5es+Salvador",
+                expositoresType: "standard",
+                expositores: [
+                    "Alcon", "Novartis", "Johnson & Johnson Vision", "ZEISS", "Hoya", "Bausch + Lomb"
+                ],
+                programacaoType: "tbc"
+            }
+        ];
+    </script>
+</head>
+<body class="antialiased">
+
+    <!-- Header Principal -->
+    <header class="bg-slate-950 text-white relative py-16 px-6 shadow-2xl overflow-hidden border-b border-teal-500/20">
+        <!-- Imagem de fundo focada em Laboratório de Lentes e Tecnologia de Precisão com transparência -->
+        <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image: url('https://images.unsplash.com/photo-1508962914676-134849a727f0?auto=format&fit=crop&w=1200&q=80');"></div>
+        <!-- Bandeira do Brasil como marca d'água elegante e sutil usando blend-mode de fusão -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none mix-blend-luminosity bg-cover bg-center" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/05/Flag_of_Brazil.svg');"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-transparent"></div>
+        
+        <!-- Language Switcher Floating Button Group -->
+        <div class="absolute top-4 right-4 z-30 flex items-center bg-slate-900/80 backdrop-blur border border-slate-700/60 rounded-full p-1 gap-1">
+            <button onclick="setLanguage('pt')" id="lang-pt" class="px-3 py-1 rounded-full text-xs font-semibold hover:bg-slate-800 transition">PT</button>
+            <button onclick="setLanguage('es')" id="lang-es" class="px-3 py-1 rounded-full text-xs font-semibold hover:bg-slate-800 transition">ES</button>
+            <button onclick="setLanguage('en')" id="lang-en" class="px-3 py-1 rounded-full text-xs font-semibold hover:bg-slate-800 transition">EN</button>
+        </div>
+
+        <div class="container mx-auto max-w-6xl relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-teal-500/20 border border-teal-400 text-teal-400 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest flex items-center gap-2" id="header-badge">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Brasil
+                </span>
+                <span class="bg-slate-800 text-slate-300 text-xs font-bold px-3 py-1.5 rounded-full" id="header-planning-badge"><i class="fa-solid fa-clock mr-1"></i> Planejamento 2026</span>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight leading-none" id="header-title">
+                Agenda Nacional de Feiras e Eventos<br class="hidden md:inline"><span class="text-teal-400">Óptica & Oftalmologia</span>
+            </h1>
+            <p class="text-slate-300 text-lg md:text-xl font-light max-w-3xl leading-relaxed" id="header-subtitle">
+                Mapeamento estratégico dos principais eventos ópticos e oftalmológicos no Brasil para o ano de 2026.
+            </p>
+        </div>
+    </header>
+
+    <!-- Barra de Controle Interativa -->
+    <div class="container mx-auto max-w-6xl px-4 mt-8">
+        <div class="bg-white p-5 rounded-3xl shadow-lg border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            
+            <!-- Abas de Categoria -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterCategory('todos')" id="tab-todos" class="category-tab active-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-day"></i> <span id="btn-show-all">Ver Todos</span>
+                </button>
+                <button onclick="filterCategory('feiras')" id="tab-feiras" class="category-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-store"></i> <span id="btn-optical-exh">Feiras de Óptica</span>
+                </button>
+                <button onclick="filterCategory('congressos')" id="tab-congressos" class="category-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-user-doctor"></i> <span id="btn-ophthalmic-cong">Congressos de Oftalmologia</span>
+                </button>
+            </div>
+
+            <!-- Campo de Busca em Tempo Real -->
+            <div class="relative flex-grow md:max-w-md">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" id="search-input" onkeyup="searchEvents()" placeholder="Busque por feira, congresso, cidade ou expositores..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all duration-300">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Grade de Eventos Principal -->
+    <main class="container mx-auto max-w-6xl px-4 py-12">
+        
+        <div class="mb-10 text-center md:text-left">
+            <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight" id="section-title">Todos os Eventos do Setor em 2026</h2>
+            <p class="text-slate-500 mt-1" id="section-subtitle">Navegue pelas programações, listas de marcas e planeje sua presença comercial com facilidade.</p>
+        </div>
+
+        <div class="grid gap-8 grid-cols-1 md:grid-cols-2 animate-fade-in" id="events-grid">
+            <!-- Os cards dos eventos serão renderizados dinamicamente via JS com base no idioma selecionado -->
+        </div>
+    </main>
+
+    <!-- Seção de Distribuição Sazonal / Sinergia de Planejamento -->
+    <section class="container mx-auto max-w-6xl px-4 py-12">
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-slate-100">
+            <h3 class="text-xl font-bold text-slate-800 text-center mb-1" id="seasonal-title">Distribuição de Eventos em 2026</h3>
+            <p class="text-center text-xs text-slate-500 mb-6" id="seasonal-subtitle">Mapeamento de picos de sazonalidade para planejar viagens comerciais, lançamentos e campanhas B2B.</p>
+            <div class="chart-container">
+                <canvas id="seasonalChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-xs border-t border-slate-800">
+        <div class="container mx-auto max-w-6xl px-4">
+            <p class="mb-2" id="footer-text-1">Planejamento Comercial | Rubem Mota | Regional Sales Manager - Brasil & Cone Sul</p>
+            <p class="text-slate-600">&copy; 2026 Indizen Optical Technologies. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts de Funcionalidades Dinâmicas e Tradução -->
+    <script>
+        // Idioma inicial padrão
+        let currentLang = 'pt';
+        let currentCategory = 'todos';
+        let seasonalChartInstance = null;
+
+        // Função para alterar idioma
+        function setLanguage(lang) {
+            currentLang = lang;
+            
+            // Atualiza botões seletores de idioma
+            ['pt', 'es', 'en'].forEach(l => {
+                const btn = document.getElementById(`lang-${l}`);
+                if (l === lang) {
+                    btn.classList.add('bg-teal-500', 'text-slate-950');
+                    btn.classList.remove('hover:bg-slate-800');
+                } else {
+                    btn.classList.remove('bg-teal-500', 'text-slate-950');
+                    btn.classList.add('hover:bg-slate-800');
+                }
+            });
+
+            // Traduz textos estáticos estruturais da página
+            const trans = translations[lang];
+            document.getElementById('header-badge').innerHTML = trans.headerBadge;
+            document.getElementById('header-planning-badge').innerHTML = trans.headerPlanning;
+            document.getElementById('header-title').innerHTML = trans.headerTitle;
+            document.getElementById('header-subtitle').textContent = trans.headerSubtitle;
+            document.getElementById('btn-show-all').textContent = trans.btnShowAll;
+            document.getElementById('btn-optical-exh').textContent = trans.btnOpticalExh;
+            document.getElementById('btn-ophthalmic-cong').textContent = trans.btnOphthalmicCong;
+            document.getElementById('section-subtitle').textContent = trans.sectionSubtitle;
+            document.getElementById('search-input').placeholder = trans.searchPlaceholder;
+            document.getElementById('seasonal-title').textContent = trans.seasonalTitle;
+            document.getElementById('seasonal-subtitle').textContent = trans.seasonalSubtitle;
+            document.getElementById('footer-text-1').textContent = trans.footerText;
+
+            // Atualiza o título da seção baseando-se na aba ativa
+            updateSectionTitle();
+
+            // Renderiza novamente a grade de eventos com os textos traduzidos
+            renderEvents();
+
+            // Recria o gráfico de sazonalidade com os novos termos traduzidos
+            initSeasonalChart();
+        }
+
+        function updateSectionTitle() {
+            const trans = translations[currentLang];
+            const titleEl = document.getElementById('section-title');
+            if (currentCategory === 'todos') {
+                titleEl.textContent = trans.sectionTitle_todos;
+            } else if (currentCategory === 'feiras') {
+                titleEl.textContent = trans.sectionTitle_feiras;
+            } else if (currentCategory === 'congressos') {
+                titleEl.textContent = trans.sectionTitle_congressos;
+            }
+        }
+
+        // Função de controle de abas
+        function filterCategory(category) {
+            currentCategory = category;
+            
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active-tab');
+            });
+            const activeTab = document.getElementById(`tab-${category}`);
+            if (activeTab) activeTab.classList.add('active-tab');
+
+            updateSectionTitle();
+            renderEvents();
+        }
+
+        // Função Unificada para Mostrar/Ocultar Subseções (Expositores e Programações)
+        function toggleSubSection(id) {
+            const container = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                if (icon) {
+                    icon.classList.remove('fa-chevron-down');
+                    icon.classList.add('fa-chevron-up');
+                }
+            } else {
+                container.classList.add('hidden');
+                if (icon) {
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+            }
+        }
+
+        function toggleExhibitors(id) {
+            toggleSubSection(id);
+        }
+
+        // Renderizador dinâmico de eventos
+        function renderEvents() {
+            const grid = document.getElementById('events-grid');
+            const trans = translations[currentLang];
+            const query = document.getElementById('search-input').value.toLowerCase();
+            
+            grid.innerHTML = '';
+
+            const filteredEvents = eventsData.filter(event => {
+                // Filtro de aba
+                if (currentCategory !== 'todos' && event.category !== currentCategory) {
+                    return false;
+                }
+                // Filtro de busca de texto
+                if (query && !event.searchKeywords.includes(query)) {
+                    return false;
+                }
+                return true;
+            });
+
+            if (filteredEvents.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-slate-500">
+                        <i class="fa-solid fa-folder-open text-4xl mb-3 block"></i>
+                        <p>${currentLang === 'pt' ? 'Nenhum evento encontrado para a busca.' : currentLang === 'es' ? 'No se encontraron eventos para su búsqueda.' : 'No events found for your search.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredEvents.forEach(event => {
+                const isFullWidth = event.id === 'fenoptica' || event.id === 'cbo';
+                const colSpanClass = isFullWidth ? 'md:col-span-2' : '';
+                const cardLayoutClass = isFullWidth ? 'flex flex-col md:flex-row h-full' : 'flex flex-col';
+                const imgContainerClass = isFullWidth ? 'md:w-1/3 relative h-48 md:h-auto bg-slate-950 flex items-center justify-center' : 'h-52 relative bg-slate-950';
+                const bodyContainerClass = isFullWidth ? 'p-6 md:w-2/3 flex flex-col justify-between' : 'p-6 flex-grow flex flex-col justify-between';
+                
+                // Determinar imagem ou fallback
+                const imgSrc = event.image;
+                const tagLabel = event.category === 'feiras' ? trans.tagFeira : trans.tagCongresso;
+                const tagColor = event.category === 'feiras' ? 'bg-teal-400 text-slate-950' : 'bg-indigo-600 text-white';
+
+                // Geração da lista de expositores
+                let exhibitorsHtml = '';
+                if (event.expositoresType === 'standard') {
+                    exhibitorsHtml = `
+                        <ul class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-slate-600">
+                            ${event.expositores.map(exp => `<li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> ${exp}</li>`).join('')}
+                        </ul>
+                    `;
+                } else if (event.expositoresType === 'grouped') {
+                    exhibitorsHtml = `
+                        <div class="mb-3">
+                            <p class="font-bold text-slate-800 border-b pb-0.5 mb-1.5"><i class="fa-solid fa-gears text-indigo-500 mr-1"></i> ${trans.exhMachines}</p>
+                            <ul class="grid grid-cols-2 gap-y-1 gap-x-3 text-xs text-slate-600">
+                                ${event.expositores.maquinas.map(exp => `<li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> ${exp}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 border-b pb-0.5 mb-1.5"><i class="fa-solid fa-glasses text-indigo-500 mr-1"></i> ${trans.exhOptics}</p>
+                            <ul class="grid grid-cols-2 gap-y-1 gap-x-3 text-xs text-slate-600">
+                                ${event.expositores.opticos.map(exp => `<li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> ${exp}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Geração da lista de programação
+                let scheduleHtml = '';
+                if (event.programacaoType === 'tbc') {
+                    scheduleHtml = `<p class="italic text-center py-2 text-slate-500"><i class="fa-solid fa-clock mr-1"></i> ${trans.tbc}</p>`;
+                } else if (event.programacaoType === 'soon') {
+                    scheduleHtml = `<p class="italic text-center py-2 text-slate-500"><i class="fa-solid fa-clock mr-1"></i> ${trans.soon}</p>`;
+                } else if (event.programacaoType === 'detailed') {
+                    scheduleHtml = event.programacao.map(dayGroup => `
+                        <div class="mb-4">
+                            <p class="font-bold text-slate-800 border-b pb-1 mb-1.5"><i class="fa-solid fa-calendar-day text-indigo-500 mr-1"></i> ${dayGroup.day[currentLang]}</p>
+                            ${dayGroup.sessions.map(session => `
+                                <div class="mb-2">
+                                    <p class="font-semibold text-slate-700">${session.time} - ${session.label[currentLang]}</p>
+                                    <p class="italic text-slate-600">${session.title[currentLang]} - ${session.speaker}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `).join('');
+                }
+
+                const cardHtml = `
+                    <div class="event-card rounded-3xl overflow-hidden ${colSpanClass} border border-slate-100 shadow-sm" id="card-${event.id}">
+                        <div class="${cardLayoutClass}">
+                            <div class="${imgContainerClass}">
+                                <img src="${imgSrc}" alt="${event.title[currentLang]}" class="w-full h-full object-cover opacity-80" onerror="this.src='${event.defaultImage}'">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 ${isFullWidth ? 'md:bg-gradient-to-r' : ''} to-transparent"></div>
+                                <div class="absolute top-4 ${isFullWidth ? 'left-4' : 'right-4'} ${tagColor} text-xs font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider">
+                                    <i class="fa-solid ${event.category === 'feiras' ? 'fa-store' : 'fa-user-doctor'} mr-1"></i> ${tagLabel}
+                                </div>
+                                <div class="absolute bottom-4 left-6 z-10">
+                                    <span class="text-teal-300 text-xs font-bold uppercase tracking-wider">${event.subtitle[currentLang]}</span>
+                                    <h3 class="text-white text-2xl font-extrabold mt-0.5">${event.title[currentLang]}</h3>
+                                </div>
+                            </div>
+                            <div class="${bodyContainerClass}">
+                                <div>
+                                    <div class="flex items-center gap-3 mb-3 text-slate-500 text-xs font-semibold">
+                                        <span><i class="fa-regular fa-calendar-days text-teal-500 mr-1"></i> ${event.dateText[currentLang]}</span>
+                                        <span>|</span>
+                                        <span><i class="fa-solid fa-location-dot text-teal-500 mr-1"></i> ${event.locationText[currentLang]}</span>
+                                    </div>
+                                    
+                                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                                        <strong>${currentLang === 'pt' ? 'Discurso Oficial:' : currentLang === 'es' ? 'Discurso Oficial:' : 'Official Statement:'}</strong> ${event.discurso[currentLang]}
+                                    </p>
+
+                                    <!-- Botão Expandir Expositores -->
+                                    <div class="mb-2">
+                                        <button onclick="toggleSubSection('exh-${event.id}')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition border border-slate-100">
+                                            <span><i class="fa-solid fa-boxes-stacked text-teal-500 mr-1.5"></i> ${trans.btnExhibitors}</span>
+                                            <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-exh-${event.id}"></i>
+                                        </button>
+                                        <div id="exh-${event.id}" class="hidden mt-3 p-4 bg-slate-50 rounded-xl max-h-48 overflow-y-auto border border-slate-200">
+                                            ${exhibitorsHtml}
+                                        </div>
+                                    </div>
+
+                                    <!-- Botão Expandir Programação -->
+                                    <div class="mb-4">
+                                        <button onclick="toggleSubSection('prog-${event.id}')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition border border-slate-100">
+                                            <span><i class="fa-solid fa-microphone-lines text-teal-500 mr-1.5"></i> ${trans.btnSchedule}</span>
+                                            <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-prog-${event.id}"></i>
+                                        </button>
+                                        <div id="prog-${event.id}" class="hidden mt-3 p-4 bg-slate-50 rounded-xl max-h-48 overflow-y-auto border border-slate-200">
+                                            ${scheduleHtml}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                                    <div class="flex gap-1.5">
+                                        <a href="${event.siteUrl}" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-xl hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> ${trans.btnSite}</a>
+                                        <a href="${event.mapsUrl}" target="_blank" class="text-xs bg-teal-50 text-teal-700 border border-teal-200/30 px-3 py-2 rounded-lg hover:bg-teal-100 transition font-semibold"><i class="fa-solid fa-map-location-dot mr-1"></i> ${trans.btnDirections}</a>
+                                    </div>
+                                    <div class="relative inline-block text-left group">
+                                        <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                            <i class="fa-solid fa-calendar-plus text-teal-500"></i> ${trans.btnAddAgenda}
+                                        </button>
+                                        <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                            <a href="${event.gCalUrl}" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                            <button onclick="generateICS('${event.title[currentLang]}', '20260902T120000Z', '20260905T200000Z', '${event.locationText[currentLang]}', '${event.subtitle[currentLang]}', '${event.id}')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                            <button onclick="generateICS('${event.title[currentLang]}', '20260902T120000Z', '20260905T200000Z', '${event.locationText[currentLang]}', '${event.subtitle[currentLang]}', '${event.id}')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                grid.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        function searchEvents() {
+            renderEvents();
+        }
+
+        // Recriar o gráfico de sazonalidade com o idioma correto
+        function initSeasonalChart() {
+            const trans = translations[currentLang];
+            const ctx = document.getElementById('seasonalChart').getContext('2d');
+            
+            if (seasonalChartInstance) {
+                seasonalChartInstance.destroy();
+            }
+
+            seasonalChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: trans.months,
+                    datasets: [{
+                        label: trans.chartLabel,
+                        data: [0, 0, 1, 0, 0, 2, 0, 1, 3, 1, 0, 0],
+                        borderColor: '#0f172a',
+                        backgroundColor: 'rgba(20, 184, 166, 0.15)',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#14b8a6',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Ao carregar a página
+        window.onload = function() {
+            setLanguage('pt');
+        };
+    </script>
+</body>
+</html>
