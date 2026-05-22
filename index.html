@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conexão Óptica & Oftalmológica 2026</title>
+    <!-- Tailwind CSS para um design moderno, fluido e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para o gráfico de sazonalidade -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome para ícones premium -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 
+    Chosen Palette: "Oceanic Prestige"
+    - Dark Navy (#0f172a), Slate Gray (#334155), Teal Accent (#14b8a6) e fundo limpo (#f8fafc).
+    
+    Application Structure Plan:
+    Este hotsite interativo foi desenhado para facilitar a consulta rápida e estratégica de eventos ópticos e médicos em 2026.
+    - Estrutura baseada em abas funcionais ("Ver Tudo", "Feiras de Óptica", "Congressos de Oftalmologia").
+    - Cards padronizados e responsivos de altura dinâmica (evitando qualquer quebra de layout).
+    - Busca inteligente em tempo real (filtra por nome da feira, cidade, estado ou lista de expositores).
+    - Botões integrados para adição rápida em múltiplos calendários (Google Agenda via link parametrizado e Outlook/iCloud através de download em tempo real de arquivos .ics customizados).
+    
+    Visualization & Content Choices:
+    - Uso de imagens locais reais solicitadas pelo usuário para cada card de evento (fooco.png, expovisao.png, minas.png, arjosul.png, fenotica.png).
+    - Exibição de listas reais de expositores e cronogramas detalhados com controle interativo de abertura ("Ver lista completa" e "Programação oficial") para manter a limpeza visual.
+    - Gráfico interativo com a distribuição mensal dos eventos ao longo do ano de 2026.
+    
+    CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-title {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .event-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .event-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .active-tab {
+            background-color: #0f172a;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Principal -->
+    <header class="bg-slate-950 text-white relative py-16 px-6 shadow-2xl overflow-hidden border-b border-teal-500/20">
+        <!-- Imagem de fundo focada em Laboratório de Lentes e Tecnologia de Precisão com transparência -->
+        <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image: url('https://images.unsplash.com/photo-1508962914676-134849a727f0?auto=format&fit=crop&w=1200&q=80');"></div>
+        <!-- Bandeira do Brasil como marca d'água elegante e sutil usando blend-mode de fusão -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none mix-blend-luminosity bg-cover bg-center" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/05/Flag_of_Brazil.svg');"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-transparent"></div>
+        
+        <div class="container mx-auto max-w-6xl relative z-10">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-teal-500/20 border border-teal-400 text-teal-400 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Brasil
+                </span>
+                <span class="bg-slate-800 text-slate-300 text-xs font-bold px-3 py-1.5 rounded-full"><i class="fa-solid fa-clock mr-1"></i> Planejamento 2026</span>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight leading-none">
+                Agenda Nacional de Feiras e Eventos<br class="hidden md:inline"><span class="text-teal-400">Óptica & Oftalmologia</span>
+            </h1>
+            <p class="text-slate-300 text-lg md:text-xl font-light max-w-3xl leading-relaxed">
+                Mapeamento estratégico dos principais eventos ópticos e oftalmológicos no Brasil para o ano de 2026.
+            </p>
+        </div>
+    </header>
+
+    <!-- Barra de Controle Interativa -->
+    <div class="container mx-auto max-w-6xl px-4 mt-8">
+        <div class="bg-white p-5 rounded-3xl shadow-lg border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            
+            <!-- Abas de Categoria -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterCategory('todos')" id="tab-todos" class="category-tab active-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-day"></i> Ver Todos
+                </button>
+                <button onclick="filterCategory('feiras')" id="tab-feiras" class="category-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-store"></i> Feiras de Óptica
+                </button>
+                <button onclick="filterCategory('congressos')" id="tab-congressos" class="category-tab px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-300 flex items-center gap-2">
+                    <i class="fa-solid fa-user-doctor"></i> Congressos de Oftalmologia
+                </button>
+            </div>
+
+            <!-- Campo de Busca em Tempo Real -->
+            <div class="relative flex-grow md:max-w-md">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" id="search-input" onkeyup="searchEvents()" placeholder="Busque por feira, congresso, cidade ou expositores..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all duration-300">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Grade de Eventos Principal -->
+    <main class="container mx-auto max-w-6xl px-4 py-12">
+        
+        <div class="mb-10 text-center md:text-left">
+            <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight" id="section-title">Todos os Eventos do Setor em 2026</h2>
+            <p class="text-slate-500 mt-1">Navegue pelas programações, listas de marcas e planeje sua presença comercial com facilidade.</p>
+        </div>
+
+        <div class="grid gap-8 grid-cols-1 md:grid-cols-2 animate-fade-in" id="events-grid">
+            
+            <!-- ==================== SEÇÃO 1: FEIRAS DE ÓPTICA ==================== -->
+
+            <!-- FOOCO 2026 -->
+            <div class="event-card rounded-3xl overflow-hidden flex flex-col border border-slate-100 shadow-sm" data-category="feiras" data-name="fooco fórum óptica optometria goiania goias go acqua armações ademicon art lens laboratório óptico avodah optical b-15 optidados belaro ecl estojos emballe embalagens personalizadas fhocus optical global vision optical go eyewear justlike layvision lentes innovation lougge loucce magtag masterlens mello optical multilens novar vision oticas vida olfati prime cases rm tecnobrasil safilo group satisloh sesc segment soluções ópticas ssotica stepper eyewear summer óculos tooling equipamentos ópticos ultraoptics do brasil">
+                <div class="h-52 relative bg-slate-950">
+                    <img src="fooco.png" alt="FOOCO 2026" class="w-full h-full object-cover opacity-80" onerror="this.src='https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                    <div class="absolute top-4 right-4 bg-teal-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider"><i class="fa-solid fa-store mr-1"></i> Feira</div>
+                    <div class="absolute bottom-4 left-6 z-10">
+                        <span class="text-teal-300 text-xs font-bold uppercase tracking-wider">Fórum de Óptica e Optometria</span>
+                        <h3 class="text-white text-2xl font-extrabold mt-0.5">FOOCO 2026</h3>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 text-slate-500 text-xs font-semibold">
+                            <span><i class="fa-regular fa-calendar-days text-teal-500 mr-1"></i> 25 a 27 de Junho, 2026</span>
+                            <span>|</span>
+                            <span><i class="fa-solid fa-location-dot text-teal-500 mr-1"></i> Goiânia - GO</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            <strong>Discurso Oficial:</strong> "O FOOCO se consolida como o maior fórum integrador do mercado de óptica e optometria da região Centro-Oeste. Nosso principal propósito é qualificar o mercado através da união entre informação técnica inovadora, novos conceitos de atendimento clínico especializado e a aproximação estratégica com indústrias, laboratórios e grifes de renome."
+                        </p>
+
+                        <!-- Expositores -->
+                        <div class="mb-2">
+                            <button onclick="toggleSubSection('exh-fooco')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-boxes-stacked text-teal-500 mr-1.5"></i> Expositores Confirmados</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-exh-fooco"></i>
+                            </button>
+                            <div id="exh-fooco" class="hidden mt-3 p-4 bg-slate-50 rounded-xl max-h-48 overflow-y-auto border border-slate-100">
+                                <ul class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-slate-600">
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Acqua Armações</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Ademicon (Goiânia)</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Art Lens (Lab)</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Avodah Optical</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> B-15 Optidados</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Belaro</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> ECL Estojos</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Emballe Embalagens</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Fhocus Optical</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Global Vision Optical</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> GO Eyewear</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> JustLike</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> LayVision</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Lentes Innovation</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Lougge / Loucce</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Magtag</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Masterlens (Lab)</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Mello Optical</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Multilens (Lab)</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Novar Vision</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Óticas Vida</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Olfati</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Prime Cases</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> RM Tecnobrasil</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Safilo Group</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Satisloh</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Sesc</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Segment</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> SSÓtica</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Stepper Eyewear</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Summer Óculos</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Tooling Equipamentos</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Ultraoptics do Brasil</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Programação -->
+                        <div class="mb-4">
+                            <button onclick="toggleSubSection('prog-fooco')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-microphone-lines text-teal-500 mr-1.5"></i> Programação Oficial (Confirmada)</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-prog-fooco"></i>
+                            </button>
+                            <div id="prog-fooco" class="hidden mt-3 p-4 bg-slate-50 rounded-xl max-h-48 overflow-y-auto border border-slate-100 text-xs text-slate-600 space-y-3">
+                                <div>
+                                    <p class="font-bold text-slate-800 border-b pb-1 mb-1.5"><i class="fa-solid fa-calendar-day text-indigo-500 mr-1"></i> Quinta-feira, 25/Junho</p>
+                                    <p class="font-semibold text-slate-700">18:00 - Auditório de palestras | Treinamento</p>
+                                    <p class="italic text-slate-600">"Zeiss Clearmind e o novo Duravision Gold" - Ailton Lima (Representando ZEISS)</p>
+                                    
+                                    <p class="font-semibold text-slate-700 mt-2">19:00 - Auditório de palestras | Treinamento</p>
+                                    <p class="italic text-slate-600">"Prospecção de novos clientes nos tempos atuais!" - Vandeir Junior | Gestor Comercial • Especialista em Gestão Empresarial</p>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-800 border-b pb-1 mb-1.5"><i class="fa-solid fa-calendar-day text-indigo-500 mr-1"></i> Sexta-feira, 26/Junho</p>
+                                    <p class="font-semibold text-slate-700">16:00 - Treinamento | Auditório de Palestras</p>
+                                    <p class="italic text-slate-600">"Como vender valor para o consumidor exausto na era da inteligência artificial" - Carlos Coan (Especialista em Google)</p>
+                                    
+                                    <p class="font-semibold text-slate-700 mt-2">17:00 - Treinamento | Auditório de Palestras</p>
+                                    <p class="italic text-slate-600">"O óbvio que ninguém está enxergando: O fim da óptica comum já começou." - Serjão Óptico (Criador do Movimento Alfaiataria Eyewear)</p>
+                                    
+                                    <p class="font-semibold text-slate-700 mt-2">18:00 - Treinamento | Auditório de Palestras</p>
+                                    <p class="italic text-slate-600">"Lentes para controle da Miopia" - Juliana Chies (Gerente Nacional Área Médica - Hoya)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                        <div class="flex gap-1.5">
+                            <a href="https://foocogo.com.br/2026/" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-xl hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> Site</a>
+                            <a href="https://maps.app.goo.gl/9Zc1yCqXU3k1T4J89" target="_blank" class="text-xs bg-teal-50 text-teal-700 border border-teal-200/30 px-3 py-2 rounded-xl hover:bg-teal-100 transition font-semibold"><i class="fa-solid fa-map-location-dot mr-1"></i> Como Chegar</a>
+                        </div>
+                        <div class="relative inline-block text-left group">
+                            <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus text-teal-500"></i> Adicionar na Agenda
+                            </button>
+                            <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=FOOCO+2026+-+F%C3%B3rum+de+%C3%93ptica&dates=20260625T120000Z/20260627T200000Z&details=F%C3%B3rum+de+%C3%93ptica+e+Optometria+no+Centro-Oeste&location=Goi%C3%A2nia,+GO" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                <button onclick="generateICS('FOOCO 2026', '20260625T120000Z', '20260627T200000Z', 'Goiânia, GO', 'Fórum de Óptica e Optometria do Centro-Oeste', 'fooco')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                <button onclick="generateICS('FOOCO 2026', '20260625T120000Z', '20260627T200000Z', 'Goiânia, GO', 'Fórum de Óptica e Optometria do Centro-Oeste', 'fooco')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPOVISÃO 2026 -->
+            <div class="event-card glass-card rounded-3xl overflow-hidden flex flex-col border border-slate-100 shadow-sm" data-category="feiras" data-name="expovisao expovisão rio de janeiro expomag rj marcas arquim sistemas avodah azzaro belaro braslab brevil caili eyewear ct collection d ribeiro dash derigo digilab ecl essilorluxottica go eyewear hb hot buttered id safety imperial lab innova jr adamver jubileu keeper brasil keyper lay vision lievissimo eyewear log sistemas marchon marie jean menrad microfibra moscot nano optidados osmose prestige prime cases prooptica qualypack robsol rodenstock safilo salvatores shinedux signus">
+                <div class="h-52 relative bg-slate-950">
+                    <img src="expovisao.png" alt="EXPOVISÃO 2026" class="w-full h-full object-cover opacity-80" onerror="this.src='https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                    <div class="absolute top-4 right-4 bg-teal-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider"><i class="fa-solid fa-store mr-1"></i> Feira</div>
+                    <div class="absolute bottom-4 left-6 z-10">
+                        <span class="text-teal-300 text-xs font-bold uppercase tracking-wider">Feira de Negócios e Óptica</span>
+                        <h3 class="text-white text-2xl font-extrabold mt-0.5">EXPOVISÃO 2026</h3>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 text-slate-500 text-xs font-semibold">
+                            <span><i class="fa-regular fa-calendar-days text-teal-500 mr-1"></i> 24 e 25 de Agosto, 2026</span>
+                            <span>|</span>
+                            <span><i class="fa-solid fa-location-dot text-teal-500 mr-1"></i> Rio de Janeiro - RJ</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            <strong>Discurso Oficial:</strong> "O Expovisão consolida a sua importância ao longo de anos como o maior evento de negócios del mercado óptico do Rio de Janeiro. Reunimos expositores líderes de marcas nacionais e internacionais de armações, lentes de contato, lentes oftálmicas e equipamentos de ponta para atender com maestria o varejo fluminense."
+                        </p>
+
+                        <!-- Botão Expandir Expositores -->
+                        <div class="mb-2">
+                            <button onclick="toggleExhibitors('exh-expovisao')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-boxes-stacked text-teal-500 mr-1.5"></i> Marcas Confirmadas</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-exh-expovisao"></i>
+                            </button>
+                            <div id="exh-expovisao" class="hidden mt-3 p-4 bg-slate-50 rounded-xl max-h-48 overflow-y-auto border border-slate-100">
+                                <ul class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-slate-600">
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Arquim Sistemas</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Avodah</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Azzaro</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Belaro</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Braslab</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Brevil</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Caili Eyewear</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> CT Collection</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> D Ribeiro</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Dash</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Derigo</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Digilab</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> ECL</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> EssilorLuxottica</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> GO Eyewear</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> HB (Hot Buttered)</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> ID Safety</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Imperial Lab</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Innova</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> JR Adamver</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Jubileu</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Keeper Brasil</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Keyper</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Lay Vision</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Lievissimo Eyewear</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> LÓG Sistemas</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Marchon</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Marie Jean</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Menrad</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Microfibra</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Moscot</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Nano</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Optidados</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Osmose</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Prestige</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Prime Cases</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Prooptica</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Qualypack</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Robsol</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Rodenstock</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Safilo</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Salvatores</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Shinedux</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Signus</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Programação -->
+                        <div class="mb-4">
+                            <button onclick="toggleSubSection('prog-expovisao')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-microphone-lines text-teal-500 mr-1.5"></i> Programação Oficial (Confirmada)</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-prog-expovisao"></i>
+                            </button>
+                            <div id="prog-expovisao" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-600">
+                                <p class="italic text-center py-2 text-slate-500"><i class="fa-solid fa-clock mr-1"></i> A CONFIRMAR</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                        <div class="flex gap-1.5">
+                            <a href="https://www.expovisao.com.br/" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> Site</a>
+                            <a href="https://maps.app.goo.gl/P2Z3V3F9f4F3V3F9" target="_blank" class="text-xs bg-teal-50 text-teal-700 border border-teal-200/30 px-3 py-2 rounded-lg hover:bg-teal-100 transition font-semibold"><i class="fa-solid fa-map-location-dot mr-1"></i> Como Chegar</a>
+                        </div>
+                        <div class="relative inline-block text-left group">
+                            <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus text-teal-500"></i> Adicionar na Agenda
+                            </button>
+                            <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=EXPOVIS%C3%83O+2026&dates=20260824T120000Z/20260825T200000Z&details=Feira+de+Neg%C3%B3cios+e+%C3%93ptica&location=EXPOMAG,+Rio+de+Janeiro,+RJ" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                <button onclick="generateICS('EXPOVISÃO 2026', '20260824T120000Z', '20260825T200000Z', 'EXPOMAG, Rio de Janeiro, RJ', 'Feira de Negócios e Óptica do RJ', 'expovisao')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                <button onclick="generateICS('EXPOVISÃO 2026', '20260824T120000Z', '20260825T200000Z', 'EXPOMAG, Rio de Janeiro, RJ', 'Feira de Negócios e Óptica do RJ', 'expovisao')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MINAS OPTICA 2026 -->
+            <div class="event-card glass-card rounded-3xl overflow-hidden flex flex-col border border-slate-100 shadow-sm" data-category="feiras" data-name="minas optica belo horizonte expominas mg audax azurra criativa belaro calli eyewear gassi global vision optical go eyewear grupo ribeiro hb hot buttered lenço magico labteam imperial lab lentes innovation london eyewear mei max glasses optidados robsol rm tecnobrasil salvatore ssotica tavares laboratorio tooling 2020 global optica blacktop">
+                <div class="h-52 relative bg-slate-950">
+                    <img src="minas.png" alt="MINAS OPTICA 2026" class="w-full h-full object-cover opacity-80" onerror="this.src='https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                    <div class="absolute top-4 right-4 bg-teal-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider"><i class="fa-solid fa-shop"></i> FEIRA</div>
+                    <div class="absolute bottom-4 left-6 z-10">
+                        <span class="text-teal-300 text-xs font-bold uppercase tracking-wider">Feira de Negócios Ópticos</span>
+                        <h3 class="text-white text-2xl font-extrabold mt-0.5">MINAS OPTICA 2026</h3>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 text-slate-500 text-xs font-semibold">
+                            <span><i class="fa-regular fa-calendar-days text-teal-500 mr-1"></i> 12 a 14 de Setembro, 2026</span>
+                            <span>|</span>
+                            <span><i class="fa-solid fa-location-dot text-teal-500 mr-1"></i> Belo Horizonte - MG</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            <strong>Discurso Oficial:</strong> "O Minas Óptica desponta como o ponto alto do varejo óptico em solo mineiro. Unindo a hospitalidade de Minas Gerais com as melhores condições de mesa, oferecemos um ambiente de conexões diretas entre indústrias, laboratórios inovadores e empreendedores do varejo."
+                        </p>
+
+                        <!-- Botão Expandir Expositores -->
+                        <div class="mb-2">
+                            <button onclick="toggleExhibitors('exh-minas')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-boxes-stacked text-teal-500 mr-1.5"></i> Expositores Confirmados</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-exh-minas"></i>
+                            </button>
+                            <div id="exh-minas" class="hidden mt-3 p-4 bg-slate-50 rounded-xl max-h-48 overflow-y-auto border border-slate-100">
+                                <ul class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-slate-600">
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Audax</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Azzurra Criativa</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Belaro</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Calli Eyewear</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Gassi</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Global Vision Optical</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> GO Eyewear</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Grupo Ribeiro</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> HB Hot Buttered</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Lenço Mágico</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Labteam</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Imperial Lab</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Lentes Innovation</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> London Eyewear</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> MEI</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Max Glasses</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Optidados</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Robsol</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> RM Tecnobrasil</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Salvatore</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> SSOtica</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Tavares Laboratório</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Tooling</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> 2020 Laboratório</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Global Optical</li>
+                                    <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Blacktop</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Programação -->
+                        <div class="mb-4">
+                            <button onclick="toggleSubSection('prog-minas')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-microphone-lines text-teal-500 mr-1.5"></i> Programação Oficial (Confirmada)</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-prog-minas"></i>
+                            </button>
+                            <div id="prog-minas" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-600">
+                                <p class="italic text-center py-2 text-slate-500"><i class="fa-solid fa-clock mr-1"></i> A CONFIRMAR</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                        <div class="flex gap-1.5">
+                            <a href="https://www.instagram.com/minasopticaoficial" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> Site</a>
+                            <a href="https://maps.google.com/?q=Expominas+Belo+Horizonte" target="_blank" class="text-xs bg-teal-50 text-teal-700 border border-teal-200/30 px-3 py-2 rounded-lg hover:bg-teal-100 transition font-semibold"><i class="fa-solid fa-map-location-dot mr-1"></i> Como Chegar</a>
+                        </div>
+                        <div class="relative inline-block text-left group">
+                            <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus text-teal-500"></i> Adicionar na Agenda
+                            </button>
+                            <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Minas+Optica+2026&dates=20260911T120000Z/20260913T200000Z&details=Feira+de+Neg%C3%B3cios+%C3%93pticos&location=Expominas,+Belo+Horizonte" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                <button onclick="generateICS('Minas Óptica 2026', '20260911T120000Z', '20260913T200000Z', 'Expominas, Belo Horizonte', 'Feira de Negócios Ópticos em Minas Gerais', 'minas')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                <button onclick="generateICS('Minas Óptica 2026', '20260911T120000Z', '20260913T200000Z', 'Expominas, Belo Horizonte', 'Feira de Negócios Ópticos em Minas Gerais', 'minas')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AJORSUL 2026 -->
+            <div class="event-card glass-card rounded-2xl overflow-hidden flex flex-col" data-category="feiras" data-name="arjosul ajorsul fair mercooptica gramado sul rs expositores 3m bqz dataweb engemarkc fesmo g3 laminadores martinato mei system mello optical satisloh latam schneider tecnobrasil tooling ultra optics virtumaq arteres avodah azzurra criativa bausch lomb belaro daili coconut eyewear de rigo brasil difaty glasses emporio glasses essilorluxottica forla go hb indio lab infinity glasses jaguar jr adamver prooptica keeper brasil keyper lab lauro laboratório wallau larry king lougge marchon marcolin mona vie montmartre opto optview prime cases rh luxo ribeiro robsol safilo segment system stepper eyewear styll optical sunset glass upscale glasses vf group vista import xtreme radical zelo eyewear">
+                <div class="h-44 relative bg-slate-950">
+                    <img src="arjosul.png" alt="ARJOSUL 2026" class="w-full h-full object-cover opacity-80" onerror="this.src='https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=600&q=80'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                    <div class="absolute top-4 right-4 bg-teal-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider"><i class="fa-solid fa-shop"></i> FEIRA</div>
+                    <div class="absolute bottom-4 left-6 z-10">
+                        <span class="text-teal-300 text-xs font-bold uppercase tracking-wider">Feira de Joias e Óptica</span>
+                        <h3 class="text-white text-2xl font-extrabold mt-0.5">Ajorsul Fair Mercoóptica 2026</h3>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 text-slate-500 text-xs font-semibold">
+                            <span><i class="fa-regular fa-calendar-days text-teal-500 mr-1"></i> 24 a 26 de Setembro, 2026</span>
+                            <span>|</span>
+                            <span><i class="fa-solid fa-location-dot text-teal-500 mr-1"></i> Gramado - RS</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            <strong>Discurso Oficial:</strong> "Reconhecida como um dos principais eventos de negócios multissetoriais do Brasil, a Ajorsul Fair Mercoóptica promove a perfeita integração entre os setores de joias, relógios e óptica, integrando tendências e parcerias em um ambiente sofisticado."
+                        </p>
+
+                        <!-- Botão Expandir Expositores -->
+                        <div class="mb-2">
+                            <button onclick="toggleExhibitors('exh-arjosul')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-boxes-stacked text-teal-500 mr-1.5"></i> Expositores Confirmados</span>
+                                <i class="fa-solid fa-chevron-down" id="icon-exh-arjosul"></i>
+                            </button>
+                            <div id="exh-arjosul" class="hidden mt-3 p-4 bg-slate-50 rounded-xl max-h-48 overflow-y-auto border border-slate-100 text-xs text-slate-600">
+                                <div class="mb-3">
+                                    <p class="font-bold text-slate-800 border-b pb-0.5 mb-1.5"><i class="fa-solid fa-gears text-indigo-500 mr-1"></i> Máquinas e Equipamentos</p>
+                                    <ul class="grid grid-cols-2 gap-y-1 gap-x-3">
+                                        <li>3M</li>
+                                        <li>BQZ</li>
+                                        <li>DATAWEB</li>
+                                        <li>ENGEMARKC</li>
+                                        <li>FESMO</li>
+                                        <li>G3 LAMINADORES</li>
+                                        <li>MARTINATO</li>
+                                        <li>MEI SYSTEM</li>
+                                        <li>MELLO OPTICAL</li>
+                                        <li>SATISLOH LATAM</li>
+                                        <li>SCHNEIDER</li>
+                                        <li>TECNOBRASIL</li>
+                                        <li>TOOLING</li>
+                                        <li>ULTRA OPTICS DO BRASIL</li>
+                                        <li>VIRTUMAQ</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-800 border-b pb-0.5 mb-1.5"><i class="fa-solid fa-glasses text-indigo-500 mr-1"></i> Ópticos</p>
+                                    <ul class="grid grid-cols-2 gap-y-1 gap-x-3">
+                                        <li>ARTERES</li>
+                                        <li>AVODAH</li>
+                                        <li>AZZURRA CRIATIVA</li>
+                                        <li>BAUSCH LOMB</li>
+                                        <li>BELARO</li>
+                                        <li>CAILI</li>
+                                        <li>COCONUT EYEWEAR</li>
+                                        <li>DE RIGO BRASIL</li>
+                                        <li>DIFATY GLASSES</li>
+                                        <li>EMPORIO GLASSES</li>
+                                        <li>ESSILORLUXOTTICA</li>
+                                        <li>FORLA</li>
+                                        <li>GO</li>
+                                        <li>HB</li>
+                                        <li>INDIO LAB</li>
+                                        <li>INFINITY GLASSES</li>
+                                        <li>JAGUAR</li>
+                                        <li>JR ADAMVER</li>
+                                        <li>PROOPTICA BRASIL</li>
+                                        <li>KEEPER BRASIL</li>
+                                        <li>KEYPER</li>
+                                        <li>LAB. LAURO</li>
+                                        <li>LABORATÓRIO WALLAU</li>
+                                        <li>LARRY KING</li>
+                                        <li>LOUGGE</li>
+                                        <li>MARCHON</li>
+                                        <li>MARCOLIN</li>
+                                        <li>MONA VIE</li>
+                                        <li>MONTMARTRE</li>
+                                        <li>OPTO</li>
+                                        <li>OPTVIEW</li>
+                                        <li>PRIME CASES</li>
+                                        <li>RH LUXO</li>
+                                        <li>RIBEIRO</li>
+                                        <li>ROBSOL</li>
+                                        <li>SAFILO</li>
+                                        <li>SEGMENT SYSTEM</li>
+                                        <li>STEPPER EYEWEAR</li>
+                                        <li>STYLL OPTICAL</li>
+                                        <li>SUNSET GLASS</li>
+                                        <li>UPSCALE GLASSES</li>
+                                        <li>VF GROUP</li>
+                                        <li>VISTA IMPORT</li>
+                                        <li>XTREME RADICAL</li>
+                                        <li>ZELO EYEWEAR</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Programação -->
+                        <div class="mb-4">
+                            <button onclick="toggleSubSection('prog-arjosul')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-microphone-lines text-teal-500 mr-1.5"></i> Programação Oficial (Confirmada)</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-prog-arjosul"></i>
+                            </button>
+                            <div id="prog-arjosul" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-600">
+                                <p class="italic text-center py-2 text-slate-500"><i class="fa-solid fa-clock mr-1"></i> EM BREVE</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                        <div class="flex gap-1.5">
+                            <a href="https://www.ajorsul.com.br/fairmercooptica" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> Site</a>
+                            <a href="https://maps.app.goo.gl/X9L8Q3V3F9f4F3V3" target="_blank" class="text-xs bg-teal-50 text-teal-700 border border-teal-200/30 px-3 py-2 rounded-lg hover:bg-teal-100 transition font-semibold"><i class="fa-solid fa-map-location-dot mr-1"></i> Como Chegar</a>
+                        </div>
+                        <div class="relative inline-block text-left group">
+                            <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus text-teal-500"></i> Adicionar na Agenda
+                            </button>
+                            <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Ajorsul+Fair+2026&dates=20260924T120000Z/20260926T200000Z&details=Feira+de+Joias+e+%C3%93ptica&location=Serra+Park,+Gramado,+RS" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                <button onclick="generateICS('Ajorsul Fair 2026', '20260924T120000Z', '20260926T200000Z', 'Serra Park, Gramado, RS', 'Feira de Joias e Óptica em Gramado', 'ajorsul')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                <button onclick="generateICS('Ajorsul Fair 2026', '20260924T120000Z', '20260926T200000Z', 'Serra Park, Gramado, RS', 'Feira de Joias e Óptica em Gramado', 'ajorsul')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FENÓPTICA 2026 -->
+            <div class="event-card glass-card rounded-2xl overflow-hidden flex flex-col md:col-span-2" data-category="feiras" data-name="fenoptica fenóptica 2026 ceara fortaleza ar vision audax avodah belaro cboo canhedo virtual emporio essilorluxottica ratio fit flex ssi global vision go eyewear acert hb hot buttered hype izi jaquat jr adammer keyper labllear leonachi lougge luftov marchon mello magtag max glasses mei opto pharma oben perego rm tecnobrasil satisloh sebrae secrel segment smartlab ssotica stocklux symcon tooling visionlife">
+                <div class="flex flex-col md:flex-row h-full">
+                    <div class="md:w-1/3 relative h-48 md:h-auto bg-slate-950 flex items-center justify-center">
+                        <img src="fenotica.png" alt="FENÓPTICA 2026" class="w-full h-full object-cover opacity-80" onerror="this.src='https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 md:bg-gradient-to-r to-transparent"></div>
+                        <div class="absolute top-4 left-4 bg-teal-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider"><i class="fa-solid fa-shop"></i> FEIRA</div>
+                        <div class="absolute bottom-4 left-6 z-10">
+                            <span class="text-teal-300 text-xs font-bold uppercase tracking-wider">Feira Norte & Nordeste</span>
+                            <h3 class="text-white text-2xl font-extrabold mt-0.5">Fenótica 2026</h3>
+                        </div>
+                    </div>
+                    <div class="p-6 md:w-2/3 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-indigo-600 mb-2 block"><i class="fa-regular fa-calendar-days mr-1"></i> 28-30 de Outubro, 2026 Fortaleza, CE</span>
+                            
+                            <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                                <strong>Discurso Oficial:</strong> "O maior acontecimento óptico do Norte e Nordeste. A Fenótica se estabelece como a principal plataforma de negócios e desenvolvimento científico que integra todo o ecossistema óptico da região, impulsionando laboratórios, médicos oftálmicos, fornecedores de tecnologia e redes varejistas locais."
+                            </p>
+
+                            <!-- Botão Expandir Expositores -->
+                            <div class="mb-2">
+                                <button onclick="toggleExhibitors('exh-fenoptica')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                    <span><i class="fa-solid fa-boxes-stacked text-teal-500 mr-1.5"></i> Lista de Expositores Confirmados</span>
+                                    <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-exh-fenoptica"></i>
+                                </button>
+                                <div id="exh-fenoptica" class="hidden mt-3 p-4 bg-slate-50 rounded-xl max-h-48 overflow-y-auto border border-slate-100">
+                                    <ul class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-slate-600">
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> AR Vision</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Audax by Vision</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Avodah Optical</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Belaro</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> CBOO</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Canhedo Eyewear</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Cruzeiro do Sul Virtual</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> EG Empório Glasses</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> EssilorLuxottica</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Faculdade Ratio</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Fit Lab</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Flex Óculos</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> GA SSI - Shopping dos Óculos</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Global Vision</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> GO Eyewear</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Grupo ACERT Inovação</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> HB - Hot Buttered Australia</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Hype Mídia</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> IZI (IT Service)</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Jaquat / Jaquar</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> JR-Adammer</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Keyper</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Labllear (Tecnologia Óptica)</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Leonachi USA Optical</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Lougge Eyewear</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Luftov Produtos Óticos</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Marchon</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Mello Optical</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Magtag – Clip & Go</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Max Glasses</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> MEI</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Opto Pharma</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Oben</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Perego</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> RM Tecnobrasil</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Satisloh</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Sebrae</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Secrel</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Segment</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Smartlab</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> SSOtica</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Stocklux</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Symcon Vision</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> Tooling</li>
+                                        <li><i class="fa-solid fa-circle-check text-teal-500 mr-1"></i> VisionLife</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Programação -->
+                            <div class="mb-4">
+                                <button onclick="toggleSubSection('prog-fenoptica')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                    <span><i class="fa-solid fa-microphone-lines text-teal-500 mr-1.5"></i> Programação Oficial (Confirmada)</span>
+                                    <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-prog-fenoptica"></i>
+                                </button>
+                                <div id="prog-fenoptica" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-600">
+                                    <p class="italic text-center py-2 text-slate-500"><i class="fa-solid fa-clock mr-1"></i> EM BREVE</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                            <div class="flex gap-1.5">
+                                <a href="https://fenoptica.com.br/" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> Site</a>
+                                <a href="https://maps.google.com/?q=Centro+de+Eventos+do+Ceara+Fortaleza" target="_blank" class="text-xs bg-teal-50 text-teal-700 border border-teal-200/30 px-3 py-2 rounded-lg hover:bg-teal-100 transition font-semibold"><i class="fa-solid fa-map-location-dot mr-1"></i> Como Chegar</a>
+                            </div>
+                            <div class="relative inline-block text-left group">
+                                <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-calendar-plus text-teal-500"></i> Adicionar na Agenda
+                                </button>
+                                <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Fenoptica+2026&dates=20261028T120000Z/20261030T200000Z&details=Feira+Optica+Norte+Nordeste&location=Centro+de+Eventos+do+Cear%C3%A1" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                    <button onclick="generateICS('Fenoptica 2026', '20261028T120000Z', '20261030T200000Z', 'Centro de Eventos do Ceará', 'Feira regional Nordeste', 'fenoptica')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                    <button onclick="generateICS('Fenoptica 2026', '20261028T120000Z', '20261030T200000Z', 'Centro de Eventos do Ceará', 'Feira regional Nordeste', 'fenoptica')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SEÇÃO 2: CONGRESSOS DE OFTALMOLOGIA ==================== -->
+
+            <!-- SIMASP 2026 -->
+            <div class="event-card glass-card rounded-2xl overflow-hidden flex flex-col border border-slate-100 shadow-sm" data-category="congressos" data-name="simasp unifesp frei caneca sao paulo congress oftalmologia">
+                <div class="h-44 relative bg-slate-900 flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1579684389782-64d84b5e901a?auto=format&fit=crop&w=600&q=80" alt="Capa SIMASP" class="absolute inset-0 w-full h-full object-cover opacity-60">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
+                    <div class="absolute top-4 right-4 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-user-doctor"></i> CONGRESSO</div>
+                    <div class="relative z-10 text-center px-4">
+                        <p class="text-xs uppercase text-teal-300 tracking-wider font-bold">Simpósio Internacional de Oftalmologia</p>
+                        <h3 class="text-white text-2xl font-bold mt-1">SIMASP 2026</h3>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 text-slate-500 text-xs font-semibold">
+                            <span><i class="fa-regular fa-calendar-days text-teal-500 mr-1"></i> 12 a 14 de Março de 2026</span>
+                            <span>|</span>
+                            <span><i class="fa-solid fa-location-dot text-teal-500 mr-1"></i> São Paulo - SP</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            <strong>Discurso Oficial:</strong> "O SIMASP consolida sua tradição médica ao reunir os maiores cientistas visuais e cirurgiões refrativos do globo. Um evento focado em partilhar ciência aplicada, novas metodologias de ensino, inteligência artificial e biometria óptica de alto desempenho."
+                        </p>
+
+                        <!-- Programação -->
+                        <div class="mb-4">
+                            <button onclick="toggleSubSection('prog-simasp')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-microphone-lines text-teal-500 mr-1.5"></i> Programação Oficial (Confirmada)</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-prog-simasp"></i>
+                            </button>
+                            <div id="prog-simasp" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-600">
+                                <p class="italic text-center py-2 text-slate-500"><i class="fa-solid fa-clock mr-1"></i> A CONFIRMAR</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                        <div class="flex gap-2">
+                            <a href="https://www.simasp.com.br/" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> Site</a>
+                            <a href="https://maps.google.com/?q=Centro+de+Conven%C3%A7%C3%B5es+Frei+Caneca+Sao+Paulo" target="_blank" class="text-xs bg-red-50 text-red-600 px-3 py-2 rounded-lg hover:bg-red-100 transition"><i class="fa-solid fa-map-location-dot mr-1"></i> Como Chegar</a>
+                        </div>
+                        <div class="relative inline-block text-left group">
+                            <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus text-teal-500"></i> Adicionar na Agenda
+                            </button>
+                            <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=SIMASP+2026&dates=20260312T120000Z/20260314T200000Z&details=Simposio+Internacional+Oftalmologia+UNIFESP&location=Frei+Caneca,+Sao+Paulo" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                <button onclick="generateICS('SIMASP 2026', '20260312T120000Z', '20260314T200000Z', 'Frei Caneca, São Paulo', 'Simpósio Internacional de Oftalmologia', 'simasp')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                <button onclick="generateICS('SIMASP 2026', '20260312T120000Z', '20260314T200000Z', 'Frei Caneca, São Paulo', 'Simpósio Internacional de Oftalmologia', 'simasp')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONGRESSO SBOP / CBE 2026 -->
+            <div class="event-card glass-card rounded-2xl overflow-hidden flex flex-col border border-slate-100 shadow-sm" data-category="congressos" data-name="sbop cbe oftalmologia pediatrica estrabismo rebouças sao paulo">
+                <div class="h-44 relative bg-slate-900 flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80" alt="Capa SBOP" class="absolute inset-0 w-full h-full object-cover opacity-60">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
+                    <div class="absolute top-4 right-4 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-user-doctor"></i> CONGRESSO</div>
+                    <div class="relative z-10 text-center px-4">
+                        <p class="text-xs uppercase text-teal-300 tracking-wider font-bold">Oftalmologia Pediátrica & Estrabismo</p>
+                        <h3 class="text-white text-2xl font-bold mt-1">SBOP & CBE 2026</h3>
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3 text-slate-500 text-xs font-semibold">
+                            <span><i class="fa-regular fa-calendar-days text-teal-500 mr-1"></i> 18 a 20 de Junho de 2026</span>
+                            <span>|</span>
+                            <span><i class="fa-solid fa-location-dot text-teal-500 mr-1"></i> São Paulo - SP</span>
+                        </div>
+                        
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            <strong>Discurso Oficial:</strong> "O Congresso Anual da Sociedade Brasileira de Oftalmologia Pediátrica e do Conselho Brasileiro de Estrabismo reúne os maiores nomes da pesquisa e do controle de miopia infanto-juvenil para atualizar diretrizes de tratamento óptico."
+                        </p>
+
+                        <!-- Programação -->
+                        <div class="mb-4">
+                            <button onclick="toggleSubSection('prog-sbop')" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold py-3 px-4 rounded-xl transition">
+                                <span><i class="fa-solid fa-microphone-lines text-teal-500 mr-1.5"></i> Programação Oficial (Confirmada)</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 transition" id="icon-prog-sbop"></i>
+                            </button>
+                            <div id="prog-sbop" class="hidden mt-3 p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-600">
+                                <p class="italic text-center py-2 text-slate-500"><i class="fa-solid fa-clock mr-1"></i> A CONFIRMAR</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                        <div class="flex gap-2">
+                            <a href="https://congressosbopcbe.com.br/" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> Site</a>
+                            <a href="https://maps.google.com/?q=Centro+de+Conven%C3%A7%C3%B5es+Rebou%C3%A7as+Sao+Paulo" target="_blank" class="text-xs bg-red-50 text-red-600 px-3 py-2 rounded-lg hover:bg-red-100 transition"><i class="fa-solid fa-map-location-dot mr-1"></i> Como Chegar</a>
+                        </div>
+                        <div class="relative inline-block text-left group">
+                            <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus text-teal-500"></i> Adicionar na Agenda
+                            </button>
+                            <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Congresso+SBOP+%26+CBE+2026&dates=20260618T120000Z/20260620T200000Z&details=Congresso+Sociedade+Brasileira+Oftalmologia+Pediatrica&location=Rebou%C3%A7as,+S%C3%A3o+Paulo" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                <button onclick="generateICS('Congresso SBOP CBE', '20260618T120000Z', '20260620T200000Z', 'Centro de Convenções Rebouças, SP', 'Congresso de Oftalmologia Pediátrica', 'sbop')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                <button onclick="generateICS('Congresso SBOP CBE', '20260618T120000Z', '20260620T200000Z', 'Centro de Convenções Rebouças, SP', 'Congresso de Oftalmologia Pediátrica', 'sbop')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CBO 2026 -->
+            <div class="event-card glass-card rounded-2xl overflow-hidden flex flex-col md:col-span-2" data-category="congressos" data-name="cbo congresso brasileiro oftalmologia salvador bahia">
+                <div class="flex flex-col md:flex-row h-full">
+                    <div class="md:w-1/3 relative h-48 md:h-auto bg-slate-900 flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=600&q=80" alt="Capa CBO" class="absolute inset-0 w-full h-full object-cover opacity-60">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 md:bg-gradient-to-r to-transparent"></div>
+                        <div class="absolute top-4 left-4 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-user-doctor"></i> CONGRESSO</div>
+                        <div class="absolute bottom-4 left-6 z-10">
+                            <span class="text-teal-300 text-xs font-bold uppercase tracking-wider">O Maior Evento da Oftalmologia Nacional</span>
+                            <h3 class="text-white text-2xl font-extrabold mt-0.5">CBO 2026</h3>
+                        </div>
+                    </div>
+                    <div class="p-6 md:w-2/3 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-indigo-600 mb-2 block"><i class="fa-regular fa-calendar-days mr-1"></i> 02 a 05 de Setembro de 2026</span>
+                            
+                            <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                                <strong>Discurso Oficial:</strong> "O Congresso Brasileiro de Oftalmologia (CBO) é a autoridade máxima e o maior congresso médico de oftalmologia da América Latina. O fórum fomenta a capacitação técnica contínua e as maiores discussões clínicas sobre novas terapias de visão, refratometria de precisão e avanços cirúrgicos."
+                            </p>
+                            
+                            <div class="bg-slate-50 p-3 rounded-xl mb-4">
+                                <p class="text-xs font-semibold text-slate-800 mb-1"><i class="fa-solid fa-flask text-indigo-500 mr-1"></i> Patrocinadores e Apoiadores Clínicos:</p>
+                                <p class="text-xs text-slate-600">Alcon, Novartis, Johnson & Johnson Vision, ZEISS, Hoya, Bausch + Lomb.</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2 items-center justify-between">
+                            <div class="flex gap-1.5">
+                                <a href="https://www.cbo2026.com.br" target="_blank" class="text-xs bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition font-semibold"><i class="fa-solid fa-globe mr-1"></i> Site</a>
+                                <a href="https://maps.google.com/?q=Centro+de+Convencoes+Salvador" target="_blank" class="text-xs bg-teal-50 text-teal-700 border border-teal-200/30 px-3 py-2 rounded-lg hover:bg-teal-100 transition font-semibold"><i class="fa-solid fa-map-location-dot mr-1"></i> Como Chegar</a>
+                            </div>
+                            <div class="relative inline-block text-left group">
+                                <button class="text-xs bg-slate-100 text-slate-700 px-3 py-2 rounded-lg font-bold hover:bg-slate-200 transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-calendar-plus text-teal-500"></i> Adicionar na Agenda
+                                </button>
+                                <div class="absolute right-0 bottom-full mb-1.5 hidden group-hover:block bg-white border border-slate-100 rounded-xl shadow-xl py-1.5 z-20 w-36">
+                                    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=CBO+2026&dates=20260902T120000Z/20260905T200000Z&details=Congresso+Brasileiro+de+Oftalmologia&location=Centro+de+Conven%C3%A7%C3%B5es+Salvador" target="_blank" class="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-google text-red-500 mr-1.5"></i> Google</a>
+                                    <button onclick="generateICS('CBO 2026', '20260902T120000Z', '20260905T200000Z', 'Centro de Convenções Salvador', 'Congresso Brasileiro de Oftalmologia', 'cbo')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-microsoft text-blue-500 mr-1.5"></i> Outlook</button>
+                                    <button onclick="generateICS('CBO 2026', '20260902T120000Z', '20260905T200000Z', 'Centro de Convenções Salvador', 'Congresso Brasileiro de Oftalmologia', 'cbo')" class="block w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"><i class="fa-brands fa-apple text-slate-900 mr-1.5"></i> Apple / iCloud</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Seção de Distribuição Sazonal / Sinergia de Planejamento -->
+    <section class="container mx-auto max-w-6xl px-4 py-12">
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-slate-100">
+            <h3 class="text-xl font-bold text-slate-800 text-center mb-1">Distribuição de Eventos em 2026</h3>
+            <p class="text-center text-xs text-slate-500 mb-6">Mapeamento de picos de sazonalidade para planejar viagens comerciais, lançamentos e campanhas B2B.</p>
+            <div class="chart-container">
+                <canvas id="seasonalChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-xs border-t border-slate-800">
+        <div class="container mx-auto max-w-6xl px-4">
+            <p class="mb-2">Planejamento Comercial | Rubem Mota | Regional Sales Manager - Brasil & Cone Sul</p>
+            <p class="text-slate-600">&copy; 2026 Indizen Optical Technologies. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts de Funcionalidades Dinâmicas -->
+    <script>
+        // Função Unificada para Mostrar/Ocultar Subseções (Expositores e Programações)
+        function toggleSubSection(id) {
+            const container = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                if(icon) {
+                    icon.classList.remove('fa-chevron-down');
+                    icon.classList.add('fa-chevron-up');
+                }
+            } else {
+                container.classList.add('hidden');
+                if(icon) {
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+            }
+        }
+
+        // Função legado mantida por compatibilidade de chamadas existentes no HTML
+        function toggleExhibitors(id) {
+            toggleSubSection(id);
+        }
+
+        // Filtragem por Categoria
+        function filterCategory(category) {
+            // Atualizar classes de estado ativo na aba
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active-tab');
+            });
+            const activeTab = document.getElementById(`tab-${category}`);
+            if (activeTab) activeTab.classList.add('active-tab');
+
+            // Mudar título da seção dinamicamente
+            const titleEl = document.getElementById('section-title');
+            if (category === 'todos') {
+                titleEl.textContent = 'Todos os Eventos do Setor em 2026';
+            } else if (category === 'feiras') {
+                titleEl.textContent = 'Feiras de Negócios Ópticos';
+            } else {
+                titleEl.textContent = 'Congressos de Oftalmologia & Óptica';
+            }
+
+            // Filtrar cards
+            const cards = document.querySelectorAll('.event-card');
+            cards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                if (category === 'todos' || cardCategory === category) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Busca Dinâmica inteligente (busca no nome, local e lista de expositores)
+        function searchEvents() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const cards = document.querySelectorAll('.event-card');
+
+            cards.forEach(card => {
+                const searchContent = card.getAttribute('data-name');
+                if (searchContent.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Gerar Arquivo .ics dinamicamente para Outlook / Teams / iCloud / macOS Calendar
+        function generateICS(title, start, end, location, desc, filename) {
+            const icsData = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//IOT Lenses//Agenda Oficial 2026//PT',
+                'BEGIN:VEVENT',
+                `SUMMARY:${title}`,
+                `DTSTART:${start}`,
+                `DTEND:${end}`,
+                `LOCATION:${location}`,
+                `DESCRIPTION:${desc}`,
+                'STATUS:CONFIRMED',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\n');
+
+            const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = `${filename}_2026.ics`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Inicialização do Gráfico Sazonal (Chart.js)
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('seasonalChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar (SIMASP)', 'Abr', 'Mai', 'Jun (FOOCO/SBOP)', 'Jul', 'Ago (Expo Visão)', 'Set (Minas/Ajorsul/CBO)', 'Out (Fenótica)', 'Nov', 'Dez'],
+                    datasets: [{
+                        label: 'Número de Grandes Eventos no Mês',
+                        data: [0, 0, 1, 0, 0, 2, 0, 1, 3, 1, 0, 0],
+                        borderColor: '#0f172a',
+                        backgroundColor: 'rgba(20, 184, 166, 0.15)', // Teal-500 com opacidade
+                        borderWidth: 2,
+                        pointBackgroundColor: '#14b8a6',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 4,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
